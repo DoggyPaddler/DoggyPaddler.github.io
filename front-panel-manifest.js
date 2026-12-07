@@ -1,0 +1,5 @@
+/* The JSON manifest controls which icons the pages offer. Artwork stays in front-panel-icons.js. */
+(()=>{'use strict';let items=[];function validate(value){if(!Array.isArray(value))throw Error('Icon manifest must be an array');const names=new Set();for(const i of value){if(!i.name||names.has(i.name)||!i.sourceId)throw Error('Invalid or duplicate icon identity');names.add(i.name)}return value}
+async function load(){if(location.protocol!=='file:'){try{const r=await fetch(new URL('./front-panel-icons.manifest.json',document.baseURI),{cache:'no-store'});if(!r.ok)throw Error('Manifest HTTP '+r.status);items=validate(await r.json());return items}catch(e){console.warn('Manifest load failed; using synchronized file preview cache.',e)}}const cache=document.querySelector('#fp-manifest-cache');if(!cache)throw Error('Local manifest cache missing. Rebuild the collection or serve it over HTTP.');items=validate(JSON.parse(cache.textContent));return items}
+window.FrontPanelManifest=Object.freeze({ready:load(),list:()=>items.map(i=>structuredClone(i)),get:name=>{const i=items.find(i=>i.name===name||i.sourceId===name);return i?structuredClone(i):null}});
+})();
