@@ -35,7 +35,7 @@ button:disabled{opacity:.35}
 <div id="loading" role="status" style="position:fixed;inset:45% 0 auto;text-align:center;font:14px monospace;color:#412037;letter-spacing:.1em">BUS SESSION   /   0%</div><canvas></canvas><footer><button disabled aria-label="开始"></button><input type=range min=0 max=1 step=any value=0 disabled aria-label="进度"></footer>
 <script type=module>
 const button=document.querySelector('button'),bar=document.querySelector('input'),canvas=document.querySelector('canvas');
-const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/7642484bed2f73aba41b.bin', 'assets/b1d54fc0968fdc3f1ada.bin', 'assets/bd2f7b7673b2fec7d59c.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/cbede081587a1f0c58a0.bin', 'assets/4b1a8ee00adb93fbbda4.bin', 'assets/03b73c15748274a68d75.bin', 'assets/0ee230e3ba2f55a4186b.bin', 'assets/a6c6c8b63799662a6a35.bin', 'assets/84ba0a6cbeeb8792715e.bin', 'assets/23a671bb59ffcaab553c.bin', 'assets/ccbcdf0438f803d487fe.bin', 'assets/c9cb5c2d3d98d9b5e995.bin', 'assets/1ac620cee3c7d51173a3.bin', 'assets/24e23ffbc2051652a303.bin', 'assets/60b3c9aaf0c575f29bba.bin', 'assets/277d73449d903a91adee.bin', 'assets/edfcf6fe756b803d6ca0.bin', 'assets/73803641c5dbef83333a.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/11ee68d425b13083aa06.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/987c2f00cb2c43b05810.bin'];
+const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/7642484bed2f73aba41b.bin', 'assets/b1d54fc0968fdc3f1ada.bin', 'assets/bd2f7b7673b2fec7d59c.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/cbede081587a1f0c58a0.bin', 'assets/4b1a8ee00adb93fbbda4.bin', 'assets/03b73c15748274a68d75.bin', 'assets/ba43a42d13e49dd7a58b.bin', 'assets/c9e2a29a3b9f6ba45ac9.bin', 'assets/89b355f45fda2f39e223.bin', 'assets/23a671bb59ffcaab553c.bin', 'assets/ccbcdf0438f803d487fe.bin', 'assets/c9cb5c2d3d98d9b5e995.bin', 'assets/1ac620cee3c7d51173a3.bin', 'assets/24e23ffbc2051652a303.bin', 'assets/60b3c9aaf0c575f29bba.bin', 'assets/277d73449d903a91adee.bin', 'assets/edfcf6fe756b803d6ca0.bin', 'assets/73803641c5dbef83333a.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/11ee68d425b13083aa06.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/636813d603f84b77b2b3.bin'];
 let loaded=0;
 async function unzip(path){
  const response=await fetch(path);
@@ -79,9 +79,8 @@ const sunsets=[
  ['雨霁',['8D99D7','DDD8FF','484D87','A3C9F5'],'D5E3FF','FCE3EF']
 ];
 
-sunsets.push(["\u8776\u84dd", ["00aaff", "ff8866", "ffffff", "aaeeff"], "115599", "aaeeff"]);
 const palette=sunsets.map(([name,inks,sky,h])=>[sky,...inks,h].map(v=>new T.Vector3(...v.match(/../g).map(k=>parseInt(k,16)/255))));
-const inks=palette[0].map(v=>v.clone()),uni={inks:{value:inks.slice(0,5)},paperEnd:{value:inks[5]},m:{value:mode},num:{value:4},strength:{value:0.9},softness:{value:.90},coverage:{value:1},lcdActive:{value:0},skyMix:{value:.33},px:{value:new T.Vector2()},smsLCD:{value:null},fasciaInk:{value:new T.Vector3()},steelInk:{value:new T.Vector3()},flash600:{value:0}};
+const inks=palette[0].map(v=>v.clone()),uni={inks:{value:inks.slice(0,5)},paperEnd:{value:inks[5]},m:{value:mode},num:{value:4},strength:{value:1.0},skyMix:{value:.33},px:{value:new T.Vector2()},smsLCD:{value:null},fasciaInk:{value:new T.Vector3()},steelInk:{value:new T.Vector3()},flash600:{value:0}};
 const colors=`uniform float dedicatedInk;uniform int device;uniform float extent;uniform vec3 inks[5];uniform float num;uniform int m;
 vec3 ink(float i){return inks[1+int(mod(floor(i),num))];}
 float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.00583))));}
@@ -144,7 +143,7 @@ void main(){
   vec2 st=(q.xz/.0093-vec2(0.,19.15))/vec2(30.48,40.64)+.5;
   col=sqrt(texture2D(smsLCD,st).rgb);
  }
- gl_FragColor=vec4(col,displayFlag>.5?.96:1.);
+ gl_FragColor=vec4(col,1.);
 }`);
 
 const pigmentScene=new T.Scene();
@@ -153,7 +152,6 @@ pigmentScene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  vertexShader:`void main(){gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:colors+pigmentNoise+`
  uniform vec3 paperEnd;uniform float skyMix;uniform sampler2D source,zbuffer;
- uniform float softness,coverage,lcdActive;
  uniform float strength;
  uniform vec2 px;
  vec3 sampleInk(vec2 uv,float lod,vec3 ground){
@@ -167,7 +165,7 @@ pigmentScene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   float g=rand(pos)-.5;
   vec2 jitter=vec2(g,rand(pos.yx+39.)-.5);
   float z=texture2D(zbuffer,uv).r;
-  float farSide=smoothstep(.928,.967,z);
+  float farSide=smoothstep(.928,.967,z*(1.-.2/16.)/(1.-.2/6.));
   vec3 col;
   if(m==59){
    vec2 p=pos/size;
@@ -184,10 +182,7 @@ pigmentScene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
    col+=s*(.057*paper+.049*g+.042*(wet-.5));
   }else{
    vec3 ground=mix(inks[0],paperEnd,skyMix*(2.*(1.-uv.y)+uv.x)/3.);
-   
-   farSide=smoothstep(.928,.967,(z*(1.-.2/16.))/(1.-.2/6.));
-   float scale=clamp(coverage,.14,1.);
-   float r=max(.7,softness*size*(.005+.014*farSide)*scale);
+   float r=s*size*(.005+.014*farSide);
    vec2 at=uv+px*r*jitter*1.4;
    float lod=log2(max(1.,r*.85));
    vec3 diffuse=vec3(0.);
@@ -195,11 +190,7 @@ pigmentScene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     float angle=2.4*float(i);
     diffuse+=sampleInk(at+vec2(cos(angle),sin(angle))*px*r*sqrt(float(i)/8.),lod,ground);
    }
-   col=mix(sampleInk(uv,0.,ground),diffuse/8.,smoothstep(0.,.85,softness)*mix(.65,.91,scale));
-   if(lcdActive>.5){
-    vec4 face=textureLod(source,uv,0.);
-    if(abs(face.a-.96)<.006)col=mix(col,face.rgb,.82);
-   }
+   col=mix(sampleInk(uv,0.,ground),diffuse/8.,smoothstep(0.,.85,s)*.91);
    col+=s*(g*.25+.08*(fibre(pos*.61)-.5))*(.47+.53*textureLod(source,at,lod).a);
   }
   gl_FragColor=vec4(col,1.);
@@ -262,27 +253,9 @@ function renderDiffusion(){
  renderer.setRenderTarget(null);
  if(mode!==58){renderer.render(pigmentScene,flat);return}
 }
-// A second, faint CAD pass uses the original surface depth, so rear lines stay hidden.
-const detailPen=new T.ShaderMaterial({
- uniforms:{...uni,depthMap:{value:frostTarget.depthTexture}},
- vertexShader:pen.vertexShader,
- fragmentShader:pen.fragmentShader.replace('void main(){',`
- uniform sampler2D depthMap;
- uniform vec2 px;
- void main(){
-  if(gl_FragCoord.z>texture2D(depthMap,gl_FragCoord.xy*px).r+.000001)discard;
- `).replace('float alpha=.34;', 'float alpha=.125;'),
- transparent:true,depthTest:false,depthWrite:false
-});
-function restoreEdges(){
- structureScene.overrideMaterial=detailPen;
- renderer.autoClear=false;
- try{renderer.render(structureScene,camera)}
- finally{renderer.autoClear=true;structureScene.overrideMaterial=null}
-}
 const visor=pigmentSurface.clone();
 visor.uniforms=uni;visor.transparent=true;visor.depthWrite=false;
-visor.fragmentShader=visor.fragmentShader.replace('vec4(col,displayFlag>.5?.96:1.)','vec4(col,.14)');
+visor.fragmentShader=visor.fragmentShader.replace('vec4(col,1.)','vec4(col,.14)');
 function attach(device,base,cad,bindings){
  const current={cad,bindings},inner=null,pose=Array.from({length:271},()=>new T.Matrix4()),vibration=new Float32Array(26);
  let rigState;
@@ -362,7 +335,7 @@ function applyPose(){
 }
 
  bindRig();
- const obj=new T.Mesh(base,(device===3||device===16)?[pigmentSurface,visor]:pigmentSurface),lines=new T.LineSegments(cad,pen);
+ const obj=new T.Mesh(base,(device===3||device===5)?[pigmentSurface,visor]:pigmentSurface),lines=new T.LineSegments(cad,pen);
  lines.matrixAutoUpdate=false;lines.matrix=obj.matrix;
  // Rest-pose bounds include moving parts; the loose print can fall beyond them.
  for(const g of [base,cad]){
@@ -374,11 +347,11 @@ function applyPose(){
  return obj
 }
 const models=[];
-const ids=[0, 2, 1, 6, 4, 15, 3, 16, 14, 7, 13, 9, 10];
+const ids=[0, 2, 1, 6, 4, 15, 3, 5, 14, 7, 13, 9, 10];
 for(let i=0;i<ids.length;i++){
  const [mesh,rig,cad]=await Promise.all(data.slice(3*i,3*i+3).map(unzip));
  const base=unpack(mesh),id=ids[i];
- if([3,15,16].includes(id))decodeParts(await unzip(data.at(id===3?-3:id===15?-2:-1)),base);
+ if([3,15,5].includes(id))decodeParts(await unzip(data.at(id===3?-3:id===15?-2:-1)),base);
  const strokes=unpack(cad);
  if(id===9)for(const g of [base,strokes])g.translate(-.01015,-.02123802,0);
  models[id]=attach(id,base,strokes,new Uint8Array(rig));
@@ -529,19 +502,15 @@ function rainBend(x,y,z,id,n,j,dst){
  return bent
 }
 
-// Local hinge transforms in the same order as hand.py. The second palm
-// faces the first, with a lane on either side for the crossing fingers.
-function promisePose(time){
- const t=time%7,s=.00275;
- const sweep=(a,b,c,d)=>ease((t-a)/(b-a))-ease((t-c)/(d-c));
- const approach=sweep(.45,2.45,4.55,6.55),hook=sweep(2.3,3.15,3.85,4.7);
+function promisePose(approach){
+ const s=.00275;
  for(const side of [1,-1]){
   const off=side===1?0:20;
   const world=new T.Matrix4().makeRotationZ(side===1?0:Math.PI);
   const local=world.clone().invert();
   const start=new T.Vector3(-94,15,0).multiplyScalar(s);
   const base=new T.Matrix4().makeRotationY(.24+.37*approach);
-  const target=new T.Vector3(-65+43.5*approach,23.5,20+9*approach).multiplyScalar(s);
+  const target=new T.Vector3(-105+39*approach,6.5,20+9*approach).multiplyScalar(s);
   target.sub(new T.Vector3(30,0,14).multiplyScalar(s).applyMatrix4(base));
   base.setPosition(target);
   function put(id,m){
@@ -551,8 +520,8 @@ function promisePose(time){
   fingerJoints.forEach((chain,i)=>{
    const parent=base.clone();
    chain.forEach(([x,y,z],j)=>{
-    const a=i===3?[.025,1.38,1.19][j]*hook*.65:
-     (i===4?[.62,.67,.45]:[i===2?1.69:1.48,1.42,.97])[j]*(.28+.72*sweep(.08,1.7,5.3,6.92));
+    const a=i===3?0:
+     (i===4?[.62,.67,.45]:[i===2?1.69:1.48,1.42,.97])[j]*(.55+.45*approach);
     const axis=i===4?new T.Vector3(.5,.86,0).normalize():new T.Vector3(1,0,0);
     const h=new T.Matrix4().makeRotationAxis(axis,a);
     if(j===0)h.premultiply(new T.Matrix4().makeRotationY((i===3?.11:i===4?0:-.27)*approach));
@@ -562,8 +531,8 @@ function promisePose(time){
    })
   })
  }
- return hook>.95?'PROMISE':t<3.5?'REACH':'RELEASE'
 }
+
 function kineticPose(t){
  if(device===11){
   for(const [id,x] of [[2,-37],[3,29],[4,43]])pivot(id,'makeRotationY',-t*3.3,x*.009,0,-16*.009);
@@ -726,17 +695,19 @@ break}
 break}
  case 13:kineticPose(time-49.48);break;
  case 15:lockScreen(time-cues.messages);break;
- case 16:{  const t=playing?actionTime%6:0, push=a=>ease((t-a)/.17);
-  movePart(7,0,0,.020*(push(.08)-push(4.85)));
-  movePart(9,0,0,.017*(push(4.72)-push(5.03)));
-  const travel=Math.min(4.5,Math.max(0,t-.32));
-  for(const [id,x,turns] of [[4,-21,2],[5,21,3]])
-   pivot(id,'makeRotationY',turns*2*Math.PI*travel/4.5,x*.0073,0,.0073);
+ case 5:{ const cycle=actionTime%6;
+ const ramp=(a,b)=>ease((cycle-a)/(b-a));
+ const pulse=(a,b,w=.13)=>ramp(a,a+w)-ramp(b,b+w);
+
+  const d=.00735,play=pulse(.12,4.8);
+  const travel=Math.min(4.5,Math.max(0,cycle-.3));
+  movePart(7,-.018*play,0,0);movePart(8,-.017*pulse(4.68,4.96),0,0);
+  movePart(15,-.008*play,0,0);
+  for(const [id,x,z,rate] of [[3,-9,22.25,2],[4,-9,-20.25,3],[13,18,44,6]])
+   pivot(id,'makeRotationY',travel*rate*2*Math.PI/4.5,x*d,0,z*d);
 break}
  case 14:{
-  // Bring palms together before the syllable, then hook and hold.
-  const reach=2.3*smooth((time-41.89)/(43.18-41.89));
-  promisePose(reach+1.2*smooth((time-43.18)/(cues.pinky-43.18)));
+  promisePose(smooth((time-41.89)/(cues.pinky-41.89)));
   break
  }
  }
@@ -748,11 +719,11 @@ const shots=[
  [[2.75,18,19,0,0,-.03,0],[2.57,-10,15,0,0,-.03,0],.94,0],
  [[1.43,4,14,6,-.135,-.073,0],[1.43,4,14,6,-.135,-.073,0],.78,-49],
  [[2.32,-23,14,-3,0,-.04,0],[2.78,8,26,2,0,-.20,0],.9,0],
- [[1.03,43,12,5,.255,-.182,-.025],[.69,73,-5,-6,.315,-.204,-.028],.83,0],
+ [[1.25,43,12,5,.22,-.182,-.025],[.86,73,-5,-6,.29,-.204,-.028],.83,0],
  [[3.22,-15,7,-4,0,-.045,0],[3.05,9,3,2,0,-.045,0],.5,0],
  [[2.14,19,10,7,0,0,0],[1.85,-9,-6,-4,0,0,0],1.12,0],
- [[2.32,-17,-24,-5,.02,0,0],[1.91,8,-9,4,.02,0,0],1.05,0],
- [[2.67,17,17,3,0,.045,0],[1.65,-6,10,0,0,.085,0],.97,0],
+ [[2.61,-24,14,-5,0,-.02,0],[2.31,10,5,4,0,-.018,0],.73,0],
+ [[2.85,17,17,3,0,.045,0],[2.28,-6,10,0,0,.085,0],1.08,0],
  [[2.73,-18,24,-10,0,.035,0],[2.48,12,10,8,0,.03,0],1.02,0],
  [[2.23,-19,17,2,0,-.04,0],[1.97,6,7,-1,0,-.04,0],1.21,0],
  [[1.23,15,10,8,-.01,0,-.31],[.96,-10,-4,-5,-.01,.005,-.31],.99,0],
@@ -760,7 +731,7 @@ const shots=[
 ];
 // Blender export rotates the local +X neck axis by -0.46 radians about Y.
 const neckAxis=new T.Vector3(Math.cos(.46),0,Math.sin(.46));
-const hues=['夜幕','松影','蝶蓝','桃绒','夜幕','夜幕','桃绒','蝶蓝','桃绒','松影','夜幕','蝶蓝','夜幕'];
+const hues=['夜幕','松影','银湾','桃绒','夜幕','夜幕','桃绒','银湾','桃绒','松影','夜幕','银湾','夜幕'];
 const shotColors=hues.map(name=>palette[sunsets.findIndex(row=>row[0]===name)]);
 if(shotColors.includes(undefined)||[shotColors,shots,cuts.slice(1)].some(rows=>rows.length!==ids.length))throw Error('Check film palettes');
 function draw(t){
@@ -768,10 +739,9 @@ function draw(t){
  const i=Math.min(ids.length-1,cuts.findLastIndex(c=>c<=t)),id=ids[i];
  const local=(t-cuts[i])/secondsPerBeat,u=(t-cuts[i])/(cuts[i+1]-cuts[i]);
  inks.forEach((v,h)=>v.copy(shotColors[i][h]));
- uni.skyMix.value=hues[i]==='蝶蓝'?.33:1;
+ uni.skyMix.value=1;
  for(const j of ids)models[j].visible=models[j].userData.lines.visible=j===id;
  uni.flash600.value=0;
- uni.lcdActive.value=id===15?1:0;
  if(id===15)pair6300(inks.slice(1,5));
  animateObject(id,6*u,local);models[id].userData.applyPose();
  const [a,b,fit,roll]=shots[i],mix=.42*u+.58*smooth(u);
@@ -787,8 +757,7 @@ function draw(t){
  cam.rotateZ((bank+portrait*roll)*rad);
  cam.position.set(0,0,d).applyQuaternion(cam.quaternion).add(new T.Vector3(x,y,z));
  cam.updateMatrixWorld();
- uni.coverage.value=Math.min(1,2.18/d)**1.5;
- renderDiffusion();restoreEdges()
+ renderDiffusion()
 }
 
 function resize(){
