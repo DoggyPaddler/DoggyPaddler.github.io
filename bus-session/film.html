@@ -35,14 +35,14 @@ button:disabled{opacity:.35}
 <div id="loading" role="status" style="position:fixed;inset:45% 0 auto;text-align:center;font:14px monospace;color:#412037;letter-spacing:.1em">BUS SESSION   /   0%</div><canvas></canvas><footer><button disabled aria-label="开始"></button><input type=range min=0 max=1 step=any value=0 disabled aria-label="进度"></footer>
 <script type=module>
 const button=document.querySelector('button'),bar=document.querySelector('input'),canvas=document.querySelector('canvas');
-const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/8fd2a5beaf0bac6773f1.bin', 'assets/c64c4a4764287e322e3f.bin', 'assets/1b593668858f0002df92.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/cbede081587a1f0c58a0.bin', 'assets/4b1a8ee00adb93fbbda4.bin', 'assets/03b73c15748274a68d75.bin', 'assets/ba43a42d13e49dd7a58b.bin', 'assets/c9e2a29a3b9f6ba45ac9.bin', 'assets/89b355f45fda2f39e223.bin', 'assets/260dbcffa6a754a2a58d.bin', 'assets/63cc18637717dc0e63ab.bin', 'assets/469af237b6c1b9a47da3.bin', 'assets/1ac620cee3c7d51173a3.bin', 'assets/24e23ffbc2051652a303.bin', 'assets/60b3c9aaf0c575f29bba.bin', 'assets/277d73449d903a91adee.bin', 'assets/edfcf6fe756b803d6ca0.bin', 'assets/73803641c5dbef83333a.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/7555663897efc464e13d.bin', 'assets/1f8179e4f178be756158.bin', 'assets/8748a2b28c5da4f330a2.bin', 'assets/64c5be6cdf071869c535.bin', 'assets/435738358667da94681a.bin', 'assets/4e6f5a1ff146e500a78b.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/60d35b9702c8024e1409.bin', 'assets/f2306b74178fefc3977f.bin', 'assets/11ee68d425b13083aa06.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/636813d603f84b77b2b3.bin'];
+const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/8fd2a5beaf0bac6773f1.bin', 'assets/c64c4a4764287e322e3f.bin', 'assets/1b593668858f0002df92.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/cbede081587a1f0c58a0.bin', 'assets/4b1a8ee00adb93fbbda4.bin', 'assets/03b73c15748274a68d75.bin', 'assets/ba43a42d13e49dd7a58b.bin', 'assets/c9e2a29a3b9f6ba45ac9.bin', 'assets/89b355f45fda2f39e223.bin', 'assets/260dbcffa6a754a2a58d.bin', 'assets/63cc18637717dc0e63ab.bin', 'assets/469af237b6c1b9a47da3.bin', 'assets/1ac620cee3c7d51173a3.bin', 'assets/24e23ffbc2051652a303.bin', 'assets/60b3c9aaf0c575f29bba.bin', 'assets/277d73449d903a91adee.bin', 'assets/edfcf6fe756b803d6ca0.bin', 'assets/73803641c5dbef83333a.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/7555663897efc464e13d.bin', 'assets/1f8179e4f178be756158.bin', 'assets/8748a2b28c5da4f330a2.bin', 'assets/64c5be6cdf071869c535.bin', 'assets/435738358667da94681a.bin', 'assets/4e6f5a1ff146e500a78b.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/216d33cf8b56d4da4007.bin', 'assets/2672487eff20a20f461c.bin', 'assets/152e00ba33c7dac2d082.bin', 'assets/60d35b9702c8024e1409.bin', 'assets/f2306b74178fefc3977f.bin', 'assets/11ee68d425b13083aa06.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/636813d603f84b77b2b3.bin'];
 let loaded=0;
 async function unzip(path){
  const response=await fetch(path);
  if(!response.ok)throw Error('资源加载失败 '+response.status);
  const output=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const status=document.getElementById('loading');
- if(status)status.textContent='BUS SESSION    /    '+Math.floor(++loaded*100/51)+'%';
+ if(status)status.textContent='BUS SESSION    /    '+Math.floor(++loaded*100/54)+'%';
  return output
 }
 try{
@@ -378,7 +378,7 @@ function applyPose(){
  return obj
 }
 const models=[],rodMap=[];
-const ids=[0, 2, 18, 6, 4, 15, 3, 5, 20, 7, 13, 9, 19, 17, 10];
+const ids=[0, 2, 18, 6, 4, 15, 3, 5, 20, 7, 13, 9, 19, 17, 10, 21];
 for(let i=0;i<ids.length;i++){
  const [mesh,rig,cad]=await Promise.all(data.slice(3*i,3*i+3).map(unzip));
  const base=unpack(mesh),id=ids[i];
@@ -500,7 +500,8 @@ function finishParts(meta,geometry,ids,slots){
    if(m.name==='Tangerine PU')texture[3*j+1]=1;
    if(m.name==='Champagne foil'||m.name==='Crimson ink')texture[3*j+1]=-2;
    if(m.name.startsWith('Maple •'))texture[3*j+1]=2;
-   if(/^(Mystic Surf|Cherry|Petrol|Sapphire)/.test(m.name))texture[3*j+1]=3
+   if(m.name==='Cherry enamel')texture[3*j+1]=-15;
+   else if(/^(Mystic Surf|Cherry|Petrol|Sapphire)/.test(m.name))texture[3*j+1]=3
   }
  }
  for(const [name,values,dim] of [['phoneZone',phoneZone,1],['albedo',colors,3],['finish',finish,4],['micro',texture,3]])geometry.setAttribute(name,new T.BufferAttribute(values,dim));
@@ -753,7 +754,7 @@ function instant(t){
 }
 // Seconds on the supplied screen recording, including the short lead-in.
 const secondsPerBeat=60/136;
-const cuts=[0,5.84,10.25,14.70,21.78,27.25,31.63,36.78,41.38,45.88,49.57,54.18,58.58,63.08,67.48,73.8];
+const cuts=[0,5.84,10.25,14.70,21.78,27.25,31.63,36.78,41.38,45.88,49.57,54.18,58.58,63.08,67.48,70.57,73.8];
 const duration=cuts.at(-1);
 bar.max=duration;bar.step='any';
 const cues={meeting:17.35,messages:28.44,sunshine:48.45};
@@ -764,6 +765,15 @@ function animateObject(id,t,beat){
  for(const m of pose)m.identity();
  const playing=true,actionTime=id===10?t*.79:id===9?beat*secondsPerBeat:t;
  switch(id){
+ case 21:{
+  // Settle first, then turn the key, lift the shackle and hold open.
+  const travel=(beat-.9)/4.7;
+  const twist=ease(travel/.48)-.85*ease((beat-5.1)/1.55),lift=ease((travel-.39)/.31),swing=ease((travel-.67)/.33);
+  for(const part of [5,6])pivot(part,'makeRotationY',-1.17*twist,0,0,-.081);
+  pivot(4,'makeRotationZ',-1.16*swing,-.1485,0,0);
+  movePart(4,0,0,.134*lift);
+  break
+ }
  case 20:{
   pivot(3,'makeRotationZ',-2.39+2.43*ease((beat-.15)/4.85),0,0,.15);
   uni.flash600.value=1;
@@ -867,11 +877,12 @@ const shots=[
  [[2.16,-42,-5,22,-.022,-.008,-.042],[2.16,-35,-2,20,-.022,-.008,-.042],.88,0],
  [[2.62,-24,11,-3,0,-.092,-.06],[2.36,6,6,2,0,-.106,-.06],.87,0],
  [[2.38,-24,32,-4,0,0,0],[1.81,13,45,3,0,.02,-.085],1.19,0],
- [[1.75,-21,15,-6,.08,-.01,-.13],[2.12,6,3,2,.1,0,-.13],1.08,0]
+ [[1.75,-21,15,-6,.08,-.01,-.13],[2.12,6,3,2,.1,0,-.13],1.08,0],
+ [[2.25,-35,13,-5,.014,-.032,-.04],[2.53,-26,9,2,.01,.022,-.04],.85,0]
 ];
 // Blender export rotates the local +X neck axis by -0.46 radians about Y.
 const neckAxis=new T.Vector3(Math.cos(.46),0,Math.sin(.46));
-const hues=['夜幕','松影','夜幕','桃绒','夜幕','夜幕','桃绒','夜幕','蝶蓝','松影','夜幕','雨霁','暮紫','松影','夜幕'];
+const hues=['夜幕','松影','夜幕','桃绒','夜幕','夜幕','桃绒','夜幕','蝶蓝','松影','夜幕','雨霁','暮紫','松影','夜幕','赤霞'];
 const shotColors=hues.map(name=>palette[sunsets.findIndex(row=>row[0]===name)]);
 if(shotColors.includes(undefined)||[shotColors,shots,cuts.slice(1)].some(rows=>rows.length!==ids.length))throw Error('Check film palettes');
 function draw(t){
@@ -881,7 +892,7 @@ function draw(t){
  inks.forEach((v,h)=>v.copy(shotColors[i][h]));
  uni.skyMix.value=hues[i]==='蝶蓝' ? .33 : 1;
  for(const j of ids)models[j].visible=models[j].userData.lines.visible=j===id;
- uni.strength.value=id===9?.63:1;
+ uni.strength.value=id===9?.63:id===21?.68:1;
  uni.flash600.value=0;
  if(id===15)pair6300(inks.slice(1,5));
  animateObject(id,6*u,local);models[id].userData.applyPose();
