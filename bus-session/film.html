@@ -631,6 +631,27 @@ function kineticPose(t){
 const lcd=document.createElement('canvas');lcd.width=240;lcd.height=320;
 const ctx6300=lcd.getContext('2d'),lcdMap=new T.CanvasTexture(lcd);
 lcdMap.colorSpace=T.SRGBColorSpace;
+// Resolve one texel per QVGA cell. Filter only when the camera recedes.
+lcdMap.magFilter=T.NearestFilter;
+lcdMap.minFilter=T.LinearMipmapLinearFilter;
+const cellGain=new Float32Array(lcd.width*lcd.height);
+let cellSeed=6300;
+for(let i=0;i<cellGain.length;i++){
+ cellSeed=(Math.imul(1664525,cellSeed)+1013904223)>>>0;
+ cellGain[i]=(cellSeed/4294967296-.5)*.092;
+}
+function finishLCD(light){
+ if(light>0){
+  const frame=ctx6300.getImageData(0,0,lcd.width,lcd.height),pixels=frame.data;
+  for(let i=0;i<cellGain.length;i++){
+   const x=i%240,y=Math.floor(i/240);
+   const gain=1+light*(cellGain[i]-.012-(y%2)*.018-((x+y)%2)*.008);
+   for(let k=0;k<3;k++)pixels[4*i+k]*=gain;
+  }
+  ctx6300.putImageData(frame,0,0);
+ }
+ lcdMap.needsUpdate=true
+}
 uni.smsLCD={value:lcdMap};uni.press6300={value:new T.Vector3(0,0,0)};
 
 // Nokia 6300 Series 40 study at native QVGA. The timeline drives every state.
@@ -645,9 +666,22 @@ function lockScreen(age){
   const g=c.createLinearGradient(0,y,0,y+h);
   colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g
  }
+ // Rasterize small labels with four coverage levels on the native pixel grid.
+ const mask=document.createElement('canvas');mask.width=240;mask.height=32;
+ const font=mask.getContext('2d');
  function text(s,x,y,size,color=white,align='center'){
-  c.font='bold '+size+'px Arial, sans-serif';c.textAlign=align;
-  c.fillStyle=color;c.fillText(s,x,y)
+  font.clearRect(0,0,240,32);
+  font.font='bold '+size+'px Arial, sans-serif';font.textAlign=align;
+  font.fillText(s,x,24);
+  const alpha=font.getImageData(0,0,240,32).data;
+  c.save();c.fillStyle=color;
+  for(let i=0;i<240*32;i++){
+   const coverage=Math.round(alpha[i*4+3]/85);
+   if(!coverage)continue;
+   c.globalAlpha=coverage/3;
+   c.fillRect(i%240,y-24+Math.floor(i/240),1,1)
+  }
+  c.restore()
  }
  function envelope(x,y,w){
   const h=w*.65;
@@ -683,7 +717,7 @@ function lockScreen(age){
    text('Show',10,309,18,white,'left');text('Exit',230,309,18,white,'right')
   }
  }
- lcdMap.needsUpdate=true
+ finishLCD(state==='off'?0:1)
 }
 
 function instant(t){
