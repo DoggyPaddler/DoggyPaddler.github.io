@@ -35,7 +35,7 @@ button:disabled{opacity:.35}
 <div id="loading" role="status" style="position:fixed;inset:45% 0 auto;text-align:center;font:14px monospace;color:#412037;letter-spacing:.1em">BUS SESSION   /   0%</div><canvas></canvas><footer><button disabled aria-label="开始"></button><input type=range min=0 max=1 step=any value=0 disabled aria-label="进度"></footer>
 <script type=module>
 const button=document.querySelector('button'),bar=document.querySelector('input'),canvas=document.querySelector('canvas');
-const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/7642484bed2f73aba41b.bin', 'assets/b1d54fc0968fdc3f1ada.bin', 'assets/bd2f7b7673b2fec7d59c.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/cbede081587a1f0c58a0.bin', 'assets/4b1a8ee00adb93fbbda4.bin', 'assets/03b73c15748274a68d75.bin', 'assets/ba43a42d13e49dd7a58b.bin', 'assets/c9e2a29a3b9f6ba45ac9.bin', 'assets/89b355f45fda2f39e223.bin', 'assets/1ac620cee3c7d51173a3.bin', 'assets/24e23ffbc2051652a303.bin', 'assets/60b3c9aaf0c575f29bba.bin', 'assets/277d73449d903a91adee.bin', 'assets/edfcf6fe756b803d6ca0.bin', 'assets/73803641c5dbef83333a.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/64c5be6cdf071869c535.bin', 'assets/435738358667da94681a.bin', 'assets/4e6f5a1ff146e500a78b.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/11ee68d425b13083aa06.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/636813d603f84b77b2b3.bin'];
+const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/8fd2a5beaf0bac6773f1.bin', 'assets/c64c4a4764287e322e3f.bin', 'assets/1b593668858f0002df92.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/cbede081587a1f0c58a0.bin', 'assets/4b1a8ee00adb93fbbda4.bin', 'assets/03b73c15748274a68d75.bin', 'assets/ba43a42d13e49dd7a58b.bin', 'assets/c9e2a29a3b9f6ba45ac9.bin', 'assets/89b355f45fda2f39e223.bin', 'assets/1ac620cee3c7d51173a3.bin', 'assets/24e23ffbc2051652a303.bin', 'assets/60b3c9aaf0c575f29bba.bin', 'assets/277d73449d903a91adee.bin', 'assets/edfcf6fe756b803d6ca0.bin', 'assets/73803641c5dbef83333a.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/64c5be6cdf071869c535.bin', 'assets/435738358667da94681a.bin', 'assets/4e6f5a1ff146e500a78b.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/11ee68d425b13083aa06.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/636813d603f84b77b2b3.bin'];
 let loaded=0;
 async function unzip(path){
  const response=await fetch(path);
@@ -347,7 +347,7 @@ function applyPose(){
  return obj
 }
 const models=[],rodMap=[];
-const ids=[0, 2, 1, 6, 4, 15, 3, 5, 7, 13, 9, 17, 10];
+const ids=[0, 2, 18, 6, 4, 15, 3, 5, 7, 13, 9, 17, 10];
 for(let i=0;i<ids.length;i++){
  const [mesh,rig,cad]=await Promise.all(data.slice(3*i,3*i+3).map(unzip));
  const base=unpack(mesh),id=ids[i];
@@ -717,6 +717,13 @@ function animateObject(id,t,beat){
  for(const m of pose)m.identity();
  const playing=true,actionTime=id===10?t*.79:id===9?time-53.12:t;
  switch(id){
+ case 18:{
+  // Form Archive EP-133 pad travel, sequenced in eighth notes.
+  const step=beat*2, pads=[10,4,7,4,6,4,11,7,10,7,4,11,6,4,8,7];
+  const pulse=1-ease(step%1);
+  movePart(pads[Math.floor(step)%pads.length],0,.008*pulse,-.0124*pulse);
+  break
+ }
  case 3:{   const travel=21*t;
    pivot(3,'makeRotationY',travel/23.15,-.19125,0,.0225);
    pivot(4,'makeRotationY',travel/11.08,.19125,0,.0225);
@@ -792,7 +799,7 @@ break}
 const shots=[
  [[1.69,-7,10,-5,-.027,-.025,0],[1.69,-7,10,-5,-.027,-.025,0],.76,-39],
  [[2.75,18,19,0,0,-.03,0],[2.57,-10,15,0,0,-.03,0],.94,0],
- [[1.43,4,14,6,-.135,-.073,0],[1.43,4,14,6,-.135,-.073,0],.78,-49],
+ [[2.51,-34,29,-12,0,-.03,0],[2.36,12,52,6,0,0,0],.96,0],
  [[2.32,-23,14,-3,0,-.04,0],[2.78,8,26,2,0,-.20,0],.9,0],
  [[1.25,43,12,5,.22,-.182,-.025],[.86,73,-5,-6,.29,-.204,-.028],.83,0],
  [[3.22,-15,7,-4,0,-.045,0],[3.05,9,3,2,0,-.045,0],.5,0],
@@ -802,7 +809,7 @@ const shots=[
  [[2.23,-19,17,2,0,-.04,0],[1.97,6,7,-1,0,-.04,0],1.21,0],
  [[1.07,15,10,8,-.01,0,-.31],[.84,-10,-4,-5,-.01,.005,-.31],.99,0],
  [[2.38,-24,32,-4,0,0,0],[1.81,13,45,3,0,.02,-.085],1.19,0],
- [[1.42,-21,15,-6,.08,-.01,-.13],[1.72,6,3,2,.1,0,-.13],.72,0]
+ [[1.59,-21,15,-6,.08,-.01,-.13],[1.93,6,3,2,.1,0,-.13],.72,0]
 ];
 // Blender export rotates the local +X neck axis by -0.46 radians about Y.
 const neckAxis=new T.Vector3(Math.cos(.46),0,Math.sin(.46));
@@ -821,7 +828,7 @@ function draw(t){
  animateObject(id,6*u,local);models[id].userData.applyPose();
  const [a,b,fit,roll]=shots[i],mix=.42*u+.58*smooth(u);
  const [dist,yaw,pitch,bank,x,z,y]=a.map((v,j)=>v+(b[j]-v)*mix);
- if(id===0||id===1){
+ if(id===0){
   const angle=id===0?-.22+.90*mix:.68-.90*mix;
   models[id].quaternion.setFromAxisAngle(neckAxis,angle);
   models[id].updateMatrix();
