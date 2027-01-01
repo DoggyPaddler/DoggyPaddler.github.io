@@ -79,6 +79,7 @@ const sunsets=[
  ['雨霁',['8D99D7','DDD8FF','484D87','A3C9F5'],'D5E3FF','FCE3EF']
 ];
 
+sunsets.push(["蝶蓝", ["00AAFF", "FF8866", "FFFFFF", "AAEEFF"], "115599", "AAEEFF"]);
 const palette=sunsets.map(([name,inks,sky,h])=>[sky,...inks,h].map(v=>new T.Vector3(...v.match(/../g).map(k=>parseInt(k,16)/255))));
 const inks=palette[0].map(v=>v.clone()),uni={inks:{value:inks.slice(0,5)},paperEnd:{value:inks[5]},m:{value:mode},num:{value:4},strength:{value:1.0},skyMix:{value:.33},px:{value:new T.Vector2()},smsLCD:{value:null},fasciaInk:{value:new T.Vector3()},steelInk:{value:new T.Vector3()},flash600:{value:0}};
 const colors=`uniform float dedicatedInk;uniform int device;uniform float extent;uniform vec3 inks[5];uniform float num;uniform int m;
@@ -865,7 +866,7 @@ const shots=[
 ];
 // Blender export rotates the local +X neck axis by -0.46 radians about Y.
 const neckAxis=new T.Vector3(Math.cos(.46),0,Math.sin(.46));
-const hues=['夜幕','松影','夜幕','桃绒','夜幕','夜幕','桃绒','夜幕','赤霞','松影','夜幕','雨霁','暮紫','松影','松影'];
+const hues=['夜幕','松影','夜幕','桃绒','夜幕','夜幕','桃绒','夜幕','蝶蓝','松影','夜幕','雨霁','暮紫','松影','松影'];
 const shotColors=hues.map(name=>palette[sunsets.findIndex(row=>row[0]===name)]);
 if(shotColors.includes(undefined)||[shotColors,shots,cuts.slice(1)].some(rows=>rows.length!==ids.length))throw Error('Check film palettes');
 function draw(t){
@@ -873,7 +874,7 @@ function draw(t){
  const i=Math.min(ids.length-1,cuts.findLastIndex(c=>c<=t)),id=ids[i];
  const local=(t-cuts[i])/secondsPerBeat,u=(t-cuts[i])/(cuts[i+1]-cuts[i]);
  inks.forEach((v,h)=>v.copy(shotColors[i][h]));
- uni.skyMix.value=1;
+ uni.skyMix.value=hues[i]==='蝶蓝' ? .33 : 1;
  for(const j of ids)models[j].visible=models[j].userData.lines.visible=j===id;
  uni.flash600.value=0;
  if(id===15)pair6300(inks.slice(1,5));
