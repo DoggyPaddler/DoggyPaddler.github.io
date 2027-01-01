@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>勾手指尾 · Bus Session / 60s</title>
+<title>勾手指尾 · Bus Session / 136 BPM</title>
 <!--The MIT License
 
 Copyright © 2010-2024 three.js authors
@@ -32,7 +32,7 @@ input{appearance:none;flex:1;min-width:0;height:28px;background:linear-gradient(
 input::-webkit-slider-thumb{appearance:none;background:#281c35;width:13px;height:13px;border-radius:50%}
 button:disabled{opacity:.35}
 </style>
-<div id="loading" role="status" style="position:fixed;inset:45% 0 auto;text-align:center;font:14px monospace;color:#412037;letter-spacing:.1em">BUS SESSION   /   0%</div><canvas></canvas><footer><button disabled aria-label="开始"></button><input type=range min=0 max=60 step=.001 value=0 disabled aria-label="进度"></footer>
+<div id="loading" role="status" style="position:fixed;inset:45% 0 auto;text-align:center;font:14px monospace;color:#412037;letter-spacing:.1em">BUS SESSION   /   0%</div><canvas></canvas><footer><button disabled aria-label="开始"></button><input type=range min=0 max=1 step=any value=0 disabled aria-label="进度"></footer>
 <script type=module>
 const button=document.querySelector('button'),bar=document.querySelector('input'),canvas=document.querySelector('canvas');
 const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/7642484bed2f73aba41b.bin', 'assets/b1d54fc0968fdc3f1ada.bin', 'assets/bd2f7b7673b2fec7d59c.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/0ee230e3ba2f55a4186b.bin', 'assets/a6c6c8b63799662a6a35.bin', 'assets/84ba0a6cbeeb8792715e.bin', 'assets/23a671bb59ffcaab553c.bin', 'assets/ccbcdf0438f803d487fe.bin', 'assets/c9cb5c2d3d98d9b5e995.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/987c2f00cb2c43b05810.bin'];
@@ -619,9 +619,16 @@ function instant(t){
    movePart(11,0,-(feed+52/.42*fall)*d,-.5*2500*fall*fall*d);
 
 }
-function animateObject(id,t){
+// Live Session on a Bus: constant tempo estimate; frame zero is the downbeat.
+const bpm=136, secondsPerBeat=60/bpm;
+const beats=[12,12,10,12,10,12,10,12,10,12];
+const cuts=[0];
+for(const count of beats)cuts.push(cuts.at(-1)+count);
+const duration=cuts.at(-1)*secondsPerBeat;
+bar.max=duration;bar.step='any';
+function animateObject(id,t,beat){
  const obj=models[id];
- if(id<3){playParts(obj,id,t*3.2);return}
+ if(id<3){playParts(obj,id,beat);return}
  device=id;pose=obj.userData.bones;
  for(const m of pose)m.identity();
  const playing=true,actionTime=id===10?t*.79:t;
@@ -689,15 +696,17 @@ const hues=['夜幕','松影','晚潮','赤霞','蓝调','薄荷','银湾','暮�
 const shotColors=hues.map(name=>palette[sunsets.findIndex(row=>row[0]===name)]);
 if(shotColors.includes(undefined)||new Set(shotColors).size!==ids.length)throw Error('Check film palettes');
 function draw(t){
- time=t;bar.value=t;bar.style.setProperty('--pct',t/60*100+'%');
- const i=Math.min(9,Math.floor(t/6)),id=ids[i],local=t-i*6;
+ time=t;bar.value=t;bar.style.setProperty('--pct',t/duration*100+'%');
+ const beat=t/secondsPerBeat;
+ const i=Math.min(ids.length-1,cuts.findLastIndex(c=>c<=beat+1e-9)),id=ids[i];
+ const local=Math.max(0,beat-cuts[i]),u=Math.min(1,local/beats[i]);
  inks.forEach((v,h)=>v.copy(shotColors[i][h]));
  uni.skyMix.value=hues[i]==='蝶蓝'?.33:1;
  for(const j of ids)models[j].visible=models[j].userData.lines.visible=j===id;
  uni.flash600.value=0;
  if(id===15)pair6300(inks.slice(1,5));
- animateObject(id,local);models[id].userData.applyPose();
- const [a,b,fit,roll]=shots[i],u=local/6,mix=.42*u+.58*smooth(u);
+ animateObject(id,6*u,local);models[id].userData.applyPose();
+ const [a,b,fit,roll]=shots[i],mix=.42*u+.58*smooth(u);
  const [dist,yaw,pitch,bank,x,z,y]=a.map((v,j)=>v+(b[j]-v)*mix);
  const portrait=smooth((1.05-cam.aspect)/.45),rad=Math.PI/180;
  const d=dist*Math.max(1,fit/cam.aspect);
@@ -717,9 +726,9 @@ function resize(){
 function state(on){
  running=on;button.classList.toggle('on',on);button.ariaLabel=on?'暂停':'开始';
  cancelAnimationFrame(frame);
- if(on){if(time>=60)draw(0);start=performance.now()-time*1000;frame=requestAnimationFrame(tick)}
+ if(on){if(time>=duration)draw(0);start=performance.now()-time*1000;frame=requestAnimationFrame(tick)}
 }
-function tick(){draw(Math.min(60,(performance.now()-start)/1000));if(time>=60)state(false);else frame=requestAnimationFrame(tick)}
+function tick(){draw(Math.min(duration,(performance.now()-start)/1000));if(time>=duration)state(false);else frame=requestAnimationFrame(tick)}
 button.onclick=()=>state(!running);
 bar.oninput=()=>{draw(+bar.value);start=performance.now()-time*1000};
 document.onkeydown=e=>{if(e.code==='Space'&&e.target!==button){e.preventDefault();state(!running)}};
