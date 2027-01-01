@@ -502,17 +502,18 @@ function rainBend(x,y,z,id,n,j,dst){
  return bent
 }
 
-function promisePose(approach){
+function openHands(approach){
  const s=.00275;
+ // Resting flexion from index to thumb, with a small fan at the knuckles.
+ const flex=[[.07,.13,.08],[.09,.16,.09],[.12,.21,.12],[.16,.25,.14],[.29,.19,.12]];
+ const spread=[-.065,-.018,.025,.068,0];
  for(const side of [1,-1]){
   const off=side===1?0:20;
   const world=new T.Matrix4().makeRotationZ(side===1?0:Math.PI);
   const local=world.clone().invert();
   const start=new T.Vector3(-94,15,0).multiplyScalar(s);
-  const base=new T.Matrix4().makeRotationY(.24+.37*approach);
-  const target=new T.Vector3(-105+39*approach,6.5,20+9*approach).multiplyScalar(s);
-  target.sub(new T.Vector3(30,0,14).multiplyScalar(s).applyMatrix4(base));
-  base.setPosition(target);
+  const base=new T.Matrix4().makeRotationY(.86+.32*approach);
+  base.setPosition(new T.Vector3(-162+46*approach,17,-9+8*approach).multiplyScalar(s));
   function put(id,m){
    pose[off+id].copy(world).multiply(m).multiply(new T.Matrix4().makeTranslation(-start.x,-start.y,0)).multiply(local);
   }
@@ -520,11 +521,10 @@ function promisePose(approach){
   fingerJoints.forEach((chain,i)=>{
    const parent=base.clone();
    chain.forEach(([x,y,z],j)=>{
-    const a=i===3?0:
-     (i===4?[.62,.67,.45]:[i===2?1.69:1.48,1.42,.97])[j]*(.55+.45*approach);
+    const a=flex[i][j]*(1.16-.16*approach);
     const axis=i===4?new T.Vector3(.5,.86,0).normalize():new T.Vector3(1,0,0);
     const h=new T.Matrix4().makeRotationAxis(axis,a);
-    if(j===0)h.premultiply(new T.Matrix4().makeRotationY((i===3?.11:i===4?0:-.27)*approach));
+    if(j===0)h.premultiply(new T.Matrix4().makeRotationY(spread[i]));
     const p=new T.Vector3(x,y,z).multiplyScalar(s);
     h.setPosition(p.clone().sub(p.applyMatrix4(h)));
     parent.multiply(h);put(3+i*3+j,parent)
@@ -707,7 +707,7 @@ break}
    pivot(id,'makeRotationY',travel*rate*2*Math.PI/4.5,x*d,0,z*d);
 break}
  case 14:{
-  promisePose(smooth((time-41.89)/(cues.pinky-41.89)));
+  openHands(smooth((time-41.89)/(cues.pinky-41.89)));
   break
  }
  }
@@ -723,7 +723,7 @@ const shots=[
  [[3.22,-15,7,-4,0,-.045,0],[3.05,9,3,2,0,-.045,0],.5,0],
  [[2.14,19,10,7,0,0,0],[1.85,-9,-6,-4,0,0,0],1.12,0],
  [[2.61,-24,14,-5,0,-.02,0],[2.31,10,5,4,0,-.018,0],.73,0],
- [[2.85,17,17,3,0,.045,0],[2.28,-6,10,0,0,.085,0],1.08,0],
+ [[2.85,12,12,3,0,.04,0],[2.28,-5,7,0,0,.04,0],1.17,0],
  [[2.73,-18,24,-10,0,.035,0],[2.48,12,10,8,0,.03,0],1.02,0],
  [[2.23,-19,17,2,0,-.04,0],[1.97,6,7,-1,0,-.04,0],1.21,0],
  [[1.23,15,10,8,-.01,0,-.31],[.96,-10,-4,-5,-.01,.005,-.31],.99,0],
