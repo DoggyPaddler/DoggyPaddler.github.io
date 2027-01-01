@@ -35,14 +35,14 @@ button:disabled{opacity:.35}
 <div id="loading" role="status" style="position:fixed;inset:45% 0 auto;text-align:center;font:14px monospace;color:#412037;letter-spacing:.1em">BUS SESSION   /   0%</div><canvas></canvas><footer><button disabled aria-label="开始"></button><input type=range min=0 max=1 step=any value=0 disabled aria-label="进度"></footer>
 <script type=module>
 const button=document.querySelector('button'),bar=document.querySelector('input'),canvas=document.querySelector('canvas');
-const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/7642484bed2f73aba41b.bin', 'assets/b1d54fc0968fdc3f1ada.bin', 'assets/bd2f7b7673b2fec7d59c.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/cbede081587a1f0c58a0.bin', 'assets/4b1a8ee00adb93fbbda4.bin', 'assets/03b73c15748274a68d75.bin', 'assets/0ee230e3ba2f55a4186b.bin', 'assets/a6c6c8b63799662a6a35.bin', 'assets/84ba0a6cbeeb8792715e.bin', 'assets/23a671bb59ffcaab553c.bin', 'assets/ccbcdf0438f803d487fe.bin', 'assets/c9cb5c2d3d98d9b5e995.bin', 'assets/1ac620cee3c7d51173a3.bin', 'assets/24e23ffbc2051652a303.bin', 'assets/60b3c9aaf0c575f29bba.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/11ee68d425b13083aa06.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/987c2f00cb2c43b05810.bin'];
+const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/7642484bed2f73aba41b.bin', 'assets/b1d54fc0968fdc3f1ada.bin', 'assets/bd2f7b7673b2fec7d59c.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/cbede081587a1f0c58a0.bin', 'assets/4b1a8ee00adb93fbbda4.bin', 'assets/03b73c15748274a68d75.bin', 'assets/0ee230e3ba2f55a4186b.bin', 'assets/a6c6c8b63799662a6a35.bin', 'assets/84ba0a6cbeeb8792715e.bin', 'assets/23a671bb59ffcaab553c.bin', 'assets/ccbcdf0438f803d487fe.bin', 'assets/c9cb5c2d3d98d9b5e995.bin', 'assets/1ac620cee3c7d51173a3.bin', 'assets/24e23ffbc2051652a303.bin', 'assets/60b3c9aaf0c575f29bba.bin', 'assets/51602155cdf95644d4c8.bin', 'assets/f7731c32f8c60fc78d0c.bin', 'assets/82ecbf03febbb200b44d.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/11ee68d425b13083aa06.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/987c2f00cb2c43b05810.bin'];
 let loaded=0;
 async function unzip(path){
  const response=await fetch(path);
  if(!response.ok)throw Error('资源加载失败 '+response.status);
  const output=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const status=document.getElementById('loading');
- if(status)status.textContent='BUS SESSION    /    '+Math.floor(++loaded*100/40)+'%';
+ if(status)status.textContent='BUS SESSION    /    '+Math.floor(++loaded*100/43)+'%';
  return output
 }
 try{
@@ -370,7 +370,7 @@ function applyPose(){
  return obj
 }
 const models=[];
-const ids=[0, 2, 1, 6, 4, 15, 3, 16, 14, 7, 9, 10];
+const ids=[0, 2, 1, 6, 4, 15, 3, 16, 14, 7, 13, 9, 10];
 for(let i=0;i<ids.length;i++){
  const [mesh,rig,cad]=await Promise.all(data.slice(3*i,3*i+3).map(unzip));
  const base=unpack(mesh),id=ids[i];
@@ -405,7 +405,7 @@ function playParts(obj,i,beat){
  for(let j=0;j<count;j++){
  // Single bass plucks and a staggered six-string strum.
  const age=i===1?(beat-j+count)%count:(beat+.35-j*.065+4)%2;
- const v=(i===1?.012:.007)*Math.sin(age*15)*Math.exp(-age*1.9);
+ const v=(i===1?.0025:.0015)*Math.sin(age*15)*Math.exp(-age*1.9);
  obj.userData.vibration[20+j]=v;
  movePart(20+j,-.4052*v,.40849*v,.8179*v);
  }
@@ -560,6 +560,28 @@ function promisePose(time){
  }
  return hook>.95?'PROMISE':t<3.5?'REACH':'RELEASE'
 }
+function kineticPose(t){
+ if(device===11){
+  for(const [id,x] of [[2,-37],[3,29],[4,43]])pivot(id,'makeRotationY',-t*3.3,x*.009,0,-16*.009);
+  return '606   /   CENTRAL'
+ }
+ if(device===12){
+  const r=.0059,phase=t%8,bell=ease((phase-2)/.32)-ease((phase-4.6)/.55);
+  for(const [id,period] of [[2,43200],[3,3600],[4,60]])pivot(id,'makeRotationY',2*Math.PI*t/period,0,0,-9*r);
+  const strike=bell*Math.sin(t*38);
+  pivot(5,'makeRotationY',.302*strike,0,0,39*r);
+  for(const side of [-1,1])pivot(side===-1?6:7,'makeRotationY',.038*side*Math.max(0,side*strike)**4,40*side*r,0,65*r);
+  for(const [id,x] of [[9,-18],[10,0],[11,18]])pivot(id,'makeRotationY',t*(id===10?-.8:1),x*r,0,-9*r);
+  return bell>.1?'ALARM':'TICK'
+ }
+ if(device===13){
+  // Generated by mechanisms.py from the pitch-circle layout.
+  for(const [id,x,z,ratio] of [[2, -34.0, 0.0, 1.0], [3, 12.7653718, 27.0, -2.0], [4, 50.9275361, 3.1536331, 1.333333333], [5, -5.4064507, -44.0302048, -2.181818182], [6, 30.5935493, -44.0302048, 1.846153846], [7, -7.0361786, -13.1511344, -0.5625], [8, 21.2406243, 0.0345554, 0.9], [9, -19.0260101, 41.1544352, 0.9]])
+   pivot(id,'makeRotationY',t*.52*ratio,x*.0066,0,z*.0066);
+  return '10 GEARS   /   3 PLANES'
+ }
+ return promisePose(t)
+}
 
 // Shared by Blender and the web viewer. Debounced multi-tap entry on a 12-key pad.
 const smsKeys='123456789*0#',smsLetters=['','abc','def','ghi','jkl','mno','pqrs','tuv','wxyz','',' ',''];
@@ -663,7 +685,7 @@ function instant(t){
 }
 // Seconds on the supplied screen recording, including the short lead-in.
 const secondsPerBeat=60/136;
-const cuts=[0,5.84,10.25,14.70,21.78,27.57,35.18,38.33,41.89,46.16,49.48,55.84,60];
+const cuts=[0,5.84,10.25,14.70,21.78,27.57,35.18,38.33,41.89,46.16,49.48,53.12,55.84,60];
 const duration=cuts.at(-1);
 bar.max=duration;bar.step='any';
 const cues={meeting:17.35,messages:27.74,pinky:44.03,sunshine:48.45};
@@ -722,6 +744,7 @@ break}
    pivot(17,'makeRotationY',-.21*close,cx,0,cz);
    movePart(17,0,travel,0);
 break}
+ case 13:kineticPose(time-49.48);break;
  case 15:{
   const entry=T.MathUtils.clamp((time-cues.messages)/(3.77),0,1);
   smsPose(Math.min(smsPeriod-.01,.65+(smsTime-.65)*entry+Math.max(0,time-cues.messages-3.77)));
@@ -745,9 +768,9 @@ break}
 // Each row moves between two framings [distance, yaw, elevation, roll, target X, Z, Y].
 // Last two values set vertical framing and bank for narrow screens.
 const shots=[
- [[.69,-17,22,-9,-.245,-.12,0],[.91,10,14,-4,-.178,-.068,0],.58,-32],
+ [[1.94,-10,18,-6,-.02,-.01,0],[1.83,-3,15,-5,-.04,-.02,0],.69,-37],
  [[2.75,18,19,0,0,-.03,0],[2.57,-10,15,0,0,-.03,0],.94,0],
- [[1.94,12,16,5,-.06,-.03,0],[1.52,-11,21,14,-.15,-.07,0],.67,-50],
+ [[1.99,8,15,5,-.02,-.01,0],[1.91,1,17,7,-.034,-.015,0],.66,-47],
  [[2.32,-23,14,-3,0,-.04,0],[2.78,8,26,2,0,-.20,0],.9,0],
  [[2.5,25,9,6,0,0,0],[2.26,-4,18,-4,0,0,0],.86,0],
  [[3.22,-15,7,-4,0,-.045,0],[3.05,9,3,2,0,-.045,0],.5,0],
@@ -755,10 +778,11 @@ const shots=[
  [[2.32,-17,-24,-5,.02,0,0],[1.91,8,-9,4,.02,0,0],1.05,0],
  [[2.67,17,17,3,0,.045,0],[1.65,-6,10,0,0,.085,0],.97,0],
  [[2.73,-18,24,-10,0,.035,0],[2.48,12,10,8,0,.03,0],1.02,0],
+ [[2.10,-18,17,4,0,-.015,0],[1.91,4,7,-2,0,-.015,0],1.2,0],
  [[1.64,12,6,9,0,0,-.31],[1.31,-9,-6,-5,0,0,-.31],.78,0],
  [[1.42,-21,15,-6,.08,-.01,-.13],[1.72,6,3,2,.1,0,-.13],.72,0]
 ];
-const hues=['夜幕','松影','晚潮','赤霞','夜幕','夜幕','薄荷','蝶蓝','樱雾','雨霁','蓝调','暮紫'];
+const hues=['夜幕','松影','晚潮','赤霞','夜幕','夜幕','薄荷','蝶蓝','樱雾','雨霁','沙丘','蓝调','暮紫'];
 const shotColors=hues.map(name=>palette[sunsets.findIndex(row=>row[0]===name)]);
 if(shotColors.includes(undefined)||[shotColors,shots,cuts.slice(1)].some(rows=>rows.length!==ids.length))throw Error('Check film palettes');
 function draw(t){
