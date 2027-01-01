@@ -862,11 +862,11 @@ const shots=[
  [[1.07,15,10,8,-.01,0,-.31],[.84,-10,-4,-5,-.01,.005,-.31],.99,0],
  [[2.62,-24,11,-3,0,-.092,-.06],[2.36,6,6,2,0,-.106,-.06],.87,0],
  [[2.38,-24,32,-4,0,0,0],[1.81,13,45,3,0,.02,-.085],1.19,0],
- [[1.59,-21,15,-6,.08,-.01,-.13],[1.93,6,3,2,.1,0,-.13],.72,0]
+ [[1.75,-21,15,-6,.08,-.01,-.13],[2.12,6,3,2,.1,0,-.13],1.08,0]
 ];
 // Blender export rotates the local +X neck axis by -0.46 radians about Y.
 const neckAxis=new T.Vector3(Math.cos(.46),0,Math.sin(.46));
-const hues=['夜幕','松影','夜幕','桃绒','夜幕','夜幕','桃绒','夜幕','蝶蓝','松影','夜幕','雨霁','暮紫','松影','松影'];
+const hues=['夜幕','松影','夜幕','桃绒','夜幕','夜幕','桃绒','夜幕','蝶蓝','松影','夜幕','雨霁','暮紫','松影','夜幕'];
 const shotColors=hues.map(name=>palette[sunsets.findIndex(row=>row[0]===name)]);
 if(shotColors.includes(undefined)||[shotColors,shots,cuts.slice(1)].some(rows=>rows.length!==ids.length))throw Error('Check film palettes');
 function draw(t){
@@ -887,10 +887,10 @@ function draw(t){
   models[id].updateMatrix();
  }
  const portrait=smooth((1.05-cam.aspect)/.45),rad=Math.PI/180;
- const d=dist*Math.max(1,fit/cam.aspect);
+ const d=(dist+(id===10?.18*portrait*(1-mix):0))*Math.max(1,fit/cam.aspect);
  cam.rotation.set((90-pitch)*rad,0,yaw*rad,'ZXY');
  cam.rotateZ((bank+portrait*roll)*rad);
- cam.position.set(0,0,d).applyQuaternion(cam.quaternion).add(new T.Vector3(x,y,z));
+ cam.position.set(0,0,d).applyQuaternion(cam.quaternion).add(new T.Vector3(id===10?x*(1-portrait)-.065*portrait*(1-mix):x,y,z));
  cam.updateMatrixWorld();
  renderDiffusion()
 }
