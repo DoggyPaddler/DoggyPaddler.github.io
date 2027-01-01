@@ -203,9 +203,10 @@ for(let i=0;i<indices.length;i+=3){
  total+=b.sub(a).cross(c.sub(a)).length()*(id===5||id===6?10:1)*(watch&&[1,2,3].includes(bindings[indices[i]])?16:1);sums.push(total)
 }
 const count=156000,samples=new Uint8Array(count),pp=new Float32Array(count*3),nn=pp.slice(),cc=pp.slice();
+const sampleVertex=new Uint32Array(count);
 for(let i=0;i<count;i++){
  let x=random()*total,l=0,r=sums.length-1;while(l<r){let j=(l+r)>>1;if(x<sums[j])r=j;else l=j+1}
- samples[i]=bindings[indices[3*l]];const u=Math.sqrt(random()),w=random();
+ sampleVertex[i]=indices[3*l];samples[i]=bindings[sampleVertex[i]];const u=Math.sqrt(random()),w=random();
  for(let k=0;k<3;k++){
  const ia=3*indices[l*3]+k,ib=3*indices[l*3+1]+k,ic=3*indices[l*3+2]+k;
  pp[3*i+k]=(1-u)*pos[ia]+u*((1-w)*pos[ib]+w*pos[ic]);
@@ -268,6 +269,13 @@ if(mechanics){
  internals.rig=rigIds;internals.finish=meta.finish
 }
 const inventory=decodeParts(inventoryBuffer,base,internals?.finish);
+// The socket and the bulb share a rig, but only the diffuser emits light.
+if(inventory.materials.some(m=>m.name==='Opal light')){
+ const micro=base.attributes.micro;
+ const mask=Uint8Array.from({length:n},(_,i)=>Number(micro.getY(i)===-9));
+ base.setAttribute('opal',new T.BufferAttribute(mask,1));
+ dustGeometry.setAttribute('opal',new T.BufferAttribute(Uint8Array.from(sampleVertex,i=>mask[i]),1))
+}
  // Slabs and contours need the string core, not the subpixel winding helix.
  const winding=inventory.parts.map(name=>name.startsWith('Roundwound wrap'));
  if(winding.some(Boolean)){
@@ -574,7 +582,7 @@ function dots(magnetic){
  const obj=new T.Points(dust,mat(`attribute vec3 tint;
  void main(){
  float h=rand(position.xy*938.+position.z*851.),j=rand(position.yz*1435.);
- vec3 n=normalize(normalMatrix*normal);vec4 v=modelViewMatrix*vec4(position,1.);
+ vec3 n=normalize(normalMatrix*normal);N=n;vec4 v=modelViewMatrix*vec4(position,1.);
  float id=round(tint.b*255.);float l=.55+.4*dot(n,normalize(vec3(-.5,.6,.72)));
  float field=touch(position)*strength;
  float k=0.;
@@ -659,6 +667,8 @@ const sizeInput=$('#voxelSize'),box=new T.BoxGeometry(1,1,1),vg=new T.InstancedB
 vg.index=box.index;vg.attributes=box.attributes;
 const centers=new Float32Array(pp.length),attrs=new Float32Array(pp.length);
 for(const [name,array] of [['origin',centers],['data0',attrs]])vg.setAttribute(name,new T.InstancedBufferAttribute(array,3).setUsage(T.DynamicDrawUsage));
+const voxelOpal=new T.InstancedBufferAttribute(new Uint8Array(pp.length/3),1);
+vg.setAttribute('opal',voxelOpal);
 uni.edge={value:.011};
 let voxelPending=false;
 function rebuildVoxels(){
@@ -675,9 +685,10 @@ function rebuildVoxels(){
    let seed=Math.imul(key,0x45d9f3b);seed=Math.imul(seed^(seed>>>16),0x45d9f3b);
    attrs[j+2]=(seed>>>0)/4294967296;
   }else if(cc[i+2]*255<5)continue;
+  voxelOpal.array[j/3]=dust.attributes.opal?.array[i/3]||0;
   attrs[j]=cc[i];attrs[j+1]=Math.round(cc[i+2]*255);
  }
- vg.instanceCount=vox.size;
+ voxelOpal.needsUpdate=true;vg.instanceCount=vox.size;
  const h=vg.attributes.handId||new T.InstancedBufferAttribute(new Uint8Array(ids.length),1);
  if(!vg.attributes.handId)vg.setAttribute('handId',h);
  for(let i=0;i<vox.size;i++)h.array[i]=device===9&&ids[i]<=3?ids[i]:0;
@@ -700,7 +711,7 @@ float i=kind==7.?1.:kind==5.?0.:kind==0.?2.:floor(V.y*num);
 if(hand>.5){gl_FragColor=vec4(hand>2.5?vec3(1.,.91,.32):vec3(.93,.97,1.),1.);return;}vec3 col=mix(ink(i),ink(0.),V.x);gl_FragColor=vec4(mix(col,inks[0],.12*V.y)*l,1.);}`)));
 const rt=new T.WebGLRenderTarget(900,900,{samples:2}),flat=new T.OrthographicCamera(-1,1,1,-1,0,2),screen=new T.Scene();uni.tex.value=rt.texture;
 screen.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:uni,vertexShader:`varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:colors+`
-varying vec2 p;uniform float strength,clock,aspect;uniform vec2 px;uniform vec3 cursor;uniform sampler2D tex,atlas;
+varying vec2 p;uniform float strength,clock,aspect;uniform vec2 px;uniform vec3 cursor;uniform sampler2D tex,atlas;uniform float hasOpal,lampPower;
 float noise(vec2 a){vec2 b=floor(a),f=fract(a);f=f*f*(3.-2.*f);return mix(mix(rand(b),rand(b+vec2(1,0)),f.x),mix(rand(b+vec2(0,1)),rand(b+1.),f.x),f.y);}
 vec3 ramp(float a){float k=clamp(a,0.,.999)*num;return mix(inks[int(k)],inks[int(k)+1],fract(k));}
 void main(){
@@ -781,6 +792,13 @@ void main(){
  vec2 z=p+vec2(.017,.009)*strength*h;
  s=texture2D(tex,z);float k=clamp((.26+.53*h)*strength,0.,.95);
  col=mix(ramp(k),ramp(.96-.65*s.r+.19*h*strength),s.a);
+ }
+ // Blue values above the packed kind range identify opal in these passes.
+ if(hasOpal>.5&&(m==3||m==7||m==26||m==27||m==35||m==36)&&s.b>.98)
+  col=vec3(s.r,s.g,s.g*.9);
+ if(hasOpal>.5&&(((m==1||m==6)&&s.b>.98)||(m==8&&s.a>.98))){
+  float shade=m==8?1.-.28*smoothstep(.2,.5,length(s.xy-.5)):.8+.2*min(1.,s.r);
+  col=mix(vec3(.76,.74,.7),vec3(1.,.965,.86),lampPower)*shade;
  }
  gl_FragColor=vec4(col,1.);
 }`})));
@@ -1418,7 +1436,7 @@ function buildBricks(){
   if(hand)z+=id;
   const hash=key(x,y,z),old=cells.get(hash);
   if(old&&(!hand||old.id===id)&&!(device===10&&(id===7&&old.id===0||id>=8&&old.id===4)))continue;
-  cells.set(hash,{x,y,z,id,tone:color(id,kind,x,y,z),used:false})
+  cells.set(hash,{x,y,z,id,tone:dust.attributes.opal?.array[j/3]?-1:color(id,kind,x,y,z),used:false})
  }
  // Cap rows use a local stud grid to avoid fusing adjacent buttons.
  const caps=[];
@@ -1454,6 +1472,7 @@ function buildBricks(){
  for(const {w,d,items} of groups.values()){
   const geometry=brickShape(w,d);
   geometry.setAttribute('tone',new T.InstancedBufferAttribute(Float32Array.from(items,a=>a.tone),1));
+  geometry.setAttribute('opal',new T.InstancedBufferAttribute(Uint8Array.from(items,a=>Number(a.tone===-1)),1));
   const mesh=new T.InstancedMesh(geometry,brickMaterial,items.length);
   mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   bricks.add(mesh);brickBatches.push({mesh,items})
@@ -2142,6 +2161,43 @@ plate.addEventListener('pointerup',e=>{
  inspectFace(hit?(opened&&device===10?inner.userData.faces[hit.faceIndex]:hit.faceIndex):-1)
 });
 
+// Keep material shading separate from the palette. Preserve the pass's alpha,
+// cutaways and depth testing, then let diffusion and grain operate normally.
+uni.hasOpal={value:0};
+uni.lampPower=uni.flash600;
+function protectOpal(material,encoded,line=false){
+ if(material.userData.opalFinish)return;
+ material.userData.opalFinish=true;
+ material.defaultAttributeValues={...material.defaultAttributeValues,opal:[0]};
+ material.uniforms.lampPower=uni.flash600;
+ material.vertexShader='attribute float opal; varying float glassMask;\n'+
+  material.vertexShader.replace(/void main\(\)\s*\{/, 'void main(){glassMask=opal;');
+ material.fragmentShader='varying float glassMask; uniform float lampPower;\n'+
+  material.fragmentShader.replace(/void main\(\)/,'void paintSurface()')+`
+ void main(){
+  paintSurface();
+  if(glassMask>.5){
+   if(m==1||m==6){if(m==1||gl_FragColor.r>.03)gl_FragColor.b=1.;return;}
+   if(m==8){gl_FragColor.a=1.;return;}
+   float face=${line?'0.32':'clamp(abs(N.z)/max(.001,length(N)),0.,1.)'};
+   vec3 porcelain=vec3(.88,.855,.81)*(.64+.36*face);
+   vec3 glow=mix(vec3(1.,.84,.67),vec3(1.,.973,.89),smoothstep(0.,.97,face));
+   gl_FragColor.rgb=mix(porcelain,glow,lampPower);
+   ${encoded?'gl_FragColor.b=1.;':''}
+  }
+ }`;
+}
+protectOpal(brickMaterial,false);
+objects.forEach((root,i)=>{
+ root.traverse(o=>{
+  if(!o.material||o.material.wireframe)return;
+  if(o.geometry===current.cad||o===cutLines||o===contourMesh||o.geometry===sheets){
+   protectOpal(o.material,false,true);return
+  }
+  if(o.geometry===base||o.geometry===dust||o.geometry===vg||o.geometry===inner||o===cutMesh)
+   protectOpal(o.material,[3,7,26,27,35,36].includes(i))
+ })
+});
 scene.add(studio);
 let original=false,palettePolicy='independent';
 const paletteKey='busSession.modeColors.v1';
@@ -2217,6 +2273,7 @@ void main(){
  if(hand>.5){alpha=.98;col=m==35||m==8||m==5?vec3(.1):m==36?vec3(.52,1.,.8):hand>2.5?vec3(1.,.32,.08):vec3(.98,.93,.73);}
  gl_FragColor=vec4(col,alpha);
 }`,{transparent:true,depthWrite:false,depthTest:false});
+protectOpal(pen,false,true);
 const penLines=new T.LineSegments(current.cad,pen);
 penLines.frustumCulled=false;
 structureScene.add(penLines);
@@ -2440,6 +2497,11 @@ function bindRig(){
   const lists=pose.map(()=>[]);
   if(ids.length!==attr.count)throw Error('Rig vertex mismatch');
   for(let i=0;i<ids.length;i++)if(ids[i])lists[ids[i]].push(i*3);
+  // Derived strokes, sections and paper layers have rig IDs but no material slots.
+  if(geo.isBufferGeometry&&(device===17||device===19)&&geo!==inner&&base.attributes.opal&&!geo.attributes.opal){
+   const mask=Uint8Array.from(ids,(id,i)=>Number(id===4&&(device===19||rest[3*i+2]>.019)));
+   geo.setAttribute('opal',new T.BufferAttribute(mask,1))
+  }
   if(geo.isBufferGeometry&&device===9){
    const h=new Uint8Array(attr.count);
    for(let j=0;j<h.length;j++)h[j]=ids[j]<=3?ids[j]:0;
@@ -3494,6 +3556,7 @@ function draw(t){
  const dt=Math.max(0,Math.min(.05,(t-last)*.001));last=t;
  if(!paused)phase[mode]+=dt;
  tickMechanism(t);
+ uni.hasOpal.value=base.attributes.opal?1:0;
  if(mode===57&&!original)updateBricks();
  if(voxelPending)rebuildVoxels();
  if(mode===55&&!original)prepareCuts();
