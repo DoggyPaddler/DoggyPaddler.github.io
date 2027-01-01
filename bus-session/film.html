@@ -142,7 +142,7 @@ void main(){
  }
  if(displayFlag>.5){
   vec2 st=(q.xz/.0093-vec2(0.,19.15))/vec2(30.48,40.64)+.5;
-  col=mix(col,sqrt(texture2D(smsLCD,st).rgb),.75);
+  col=sqrt(texture2D(smsLCD,st).rgb);
  }
  gl_FragColor=vec4(col,1.);
 }`);
@@ -581,38 +581,6 @@ function kineticPose(t){
  return promisePose(t)
 }
 
-// Shared by Blender and the web viewer. Debounced multi-tap entry on a 12-key pad.
-const smsKeys='123456789*0#',smsLetters=['','abc','def','ghi','jkl','mno','pqrs','tuv','wxyz','',' ',''];
-const taps=[];
-let smsTime=.65;
-for(const letter of 'miss you'){
- const i=smsLetters.findIndex(s=>s.includes(letter));
- if(taps.at(-1)?.i===i)smsTime+=.63;
- for(let j=0;j<=smsLetters[i].indexOf(letter);j++){
-  const duration=.365-.009*taps.length;
-  taps.push({i,start:smsTime,duration,preview:smsLetters[i][j]});
-  smsTime+=duration;
- }
- taps.at(-1).last=true;smsTime+=.095
-}
-const smsPeriod=Math.ceil(smsTime+3);
-function smsFrame(t){
- const phase=t%smsPeriod;
- let msg='',pending='',i=-1,travel=0,compression=0;
- for(const e of taps){
-  const u=(phase-e.start)/e.duration;
-  if(u<0)break;
-  if(u<1){
-   i=e.i;
-   travel=ease(u/.36)-ease((u-.53)/.43);
-   compression=ease((travel-.12)/.8)
-  }
-  if(u>=.3){pending=e.preview;if(e.last){msg+=pending;pending=''}}
- }
- const light=1-ease((phase-smsTime-1.55)/.42);
- return {msg:(msg+pending).replace(/^./,c=>c.toUpperCase()),i,travel,compression,light,phase}
-}
-
 const lcd=document.createElement('canvas');lcd.width=240;lcd.height=320;
 const ctx6300=lcd.getContext('2d'),lcdMap=new T.CanvasTexture(lcd);
 lcdMap.colorSpace=T.SRGBColorSpace;
@@ -628,37 +596,42 @@ const smsDots={
  n:[0,0,30,17,17,17,17],o:[0,0,14,17,17,17,14],
  t:[0,8,30,8,8,9,6],u:[0,0,17,17,17,17,15],' ':[]
 };
-let lcdStamp='';
-function updateLCD(f){
- const blink=Math.floor(f.phase*2)%2===0;
- const stamp=f.msg+blink+Math.round(30*f.light);
- if(stamp===lcdStamp)return;
- lcdStamp=stamp;
- const c=ctx6300;
- c.fillStyle='#f6faff';c.fillRect(0,0,240,320);
- const dot=4,step=6*dot,left=(lcd.width-('Miss you'.length*step-dot))/2,top=lcd.height/2-4*dot;
- c.fillStyle='#122545';
- for(const [i,ch] of Array.from(f.msg).entries()){
-  smsDots[ch].forEach((bits,row)=>{
-   for(let col=0;col<5;col++)if(bits&(16>>col))c.fillRect(left+i*step+col*dot,top+row*dot,dot,dot)
-  })
+
+// Pixel lock screen. The recording timeline drives both seeking and playback.
+Object.assign(smsDots,{
+ '1':[4,12,4,4,4,4,14],'8':[14,17,17,14,17,17,14],
+ ':':[0,4,4,0,4,4,0],'0':[14,17,17,17,17,17,14],'6':[14,16,16,30,17,17,14]
+});
+let lastScreen='';
+function lockScreen(age){
+ const state=age<0?'lock':age<2?'message':'off';
+ if(state===lastScreen)return;
+ lastScreen=state;
+ const c=ctx6300,dark='#100f24',light='#f6eaff';
+ const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+ const text=(s,y,size,color)=>{
+  const start=(240-(s.length*6-1)*size)/2;
+  [...s].forEach((ch,i)=>smsDots[ch].forEach((bits,r)=>{
+   for(let j=0;j<5;j++)if(bits&(16>>j))box(start+(i*6+j)*size,y+r*size,size,size,color)
+  }))
+ };
+ box(0,0,240,320,state==='off'?'#060610':dark);
+ if(state!=='off'){
+  for(let j=0;j<4;j++)box(12+j*10,33-j*6,7,6+j*6,light);
+  box(185,14,37,22,light);box(222,20,5,10,light);box(190,19,27,12,dark);
+  box(193,22,18,6,light);
+  if(state==='lock'){
+   box(98,72,44,46,light);box(106,80,28,38,dark);
+   box(86,101,68,44,light);box(116,115,8,17,dark);
+   text('18:06',177,7,light)
+  }else{
+   box(0,56,240,220,light);
+   box(62,87,116,78,dark);box(70,95,100,62,light);
+   for(let i=0;i<10;i++)for(let x of [70+5*i,160-5*i])box(x,95+i*4,10,8,dark);
+   text('Miss you',195,5,dark)
+  }
  }
- if(blink)c.fillRect(left+step*f.msg.length,top,dot,8*dot);
- c.fillStyle='rgba(6,12,18,'+(1-f.light)+')';c.fillRect(0,0,240,320);
  lcdMap.needsUpdate=true
-}
-function smsPose(t){
- const f=smsFrame(t),i=f.i,d=.0093;
- updateLCD(f);
- if(i<0)uni.press6300.value.set(0,0,0);
- else{
-  movePart(10+i,0,d*(.04*f.travel+.47*f.compression),0);
-  movePart(50+i,0,d*.47*f.compression,0);
-  const k=1-.92*f.compression;
-  pose[30+i].makeScale(1,k,1).setPosition(0,-2.04*d*(1-k),0);
-  uni.press6300.value.set((i%3-1)*11.98*d,(-25.93-5.91*Math.floor(i/3))*d,f.compression)
- }
- return f.light===0?'STANDBY':'SMS   /   '+f.msg+(i>=0?'   ['+smsKeys[i]+']':'')
 }
 
 function instant(t){
@@ -683,10 +656,10 @@ function instant(t){
 }
 // Seconds on the supplied screen recording, including the short lead-in.
 const secondsPerBeat=60/136;
-const cuts=[0,5.84,10.25,14.70,21.78,27.57,35.18,38.33,41.89,46.16,49.48,53.12,60.08,66.4];
+const cuts=[0,5.84,10.25,14.70,21.78,27.25,31.63,36.78,41.89,46.16,49.48,53.12,60.08,66.4];
 const duration=cuts.at(-1);
 bar.max=duration;bar.step='any';
-const cues={meeting:17.35,messages:27.74,pinky:44.03,sunshine:48.45};
+const cues={meeting:17.35,messages:28.44,pinky:44.03,sunshine:48.45};
 function animateObject(id,t,beat){
  const obj=models[id];
  if(id<3){playParts(obj,id,Math.max(0,beat-(id===0?.55/secondsPerBeat:0)));return}
@@ -743,11 +716,7 @@ break}
    movePart(17,0,travel,0);
 break}
  case 13:kineticPose(time-49.48);break;
- case 15:{
-  const entry=T.MathUtils.clamp((time-cues.messages)/(3.77),0,1);
-  smsPose(Math.min(smsPeriod-.01,.65+(smsTime-.65)*entry+Math.max(0,time-cues.messages-3.77)));
-  break
- }
+ case 15:lockScreen(time-cues.messages);break;
  case 16:{  const t=playing?actionTime%6:0, push=a=>ease((t-a)/.17);
   movePart(7,0,0,.020*(push(.08)-push(4.85)));
   movePart(9,0,0,.017*(push(4.72)-push(5.03)));
@@ -766,9 +735,9 @@ break}
 // Each row moves between two framings [distance, yaw, elevation, roll, target X, Z, Y].
 // Last two values set vertical framing and bank for narrow screens.
 const shots=[
- [[1.73,-17,20,-6,-.045,-.03,0],[1.62,4,12,-2,-.018,-.02,0],.75,-39],
+ [[1.69,-7,10,-5,-.027,-.025,0],[1.69,-7,10,-5,-.027,-.025,0],.76,-39],
  [[2.75,18,19,0,0,-.03,0],[2.57,-10,15,0,0,-.03,0],.94,0],
- [[1.82,15,13,4,-.03,-.025,0],[1.73,-5,20,10,-.014,-.015,0],.69,-49],
+ [[1.43,4,14,6,-.135,-.073,0],[1.43,4,14,6,-.135,-.073,0],.78,-49],
  [[2.32,-23,14,-3,0,-.04,0],[2.78,8,26,2,0,-.20,0],.9,0],
  [[2.5,25,9,6,0,0,0],[2.26,-4,18,-4,0,0,0],.86,0],
  [[3.22,-15,7,-4,0,-.045,0],[3.05,9,3,2,0,-.045,0],.5,0],
@@ -780,7 +749,9 @@ const shots=[
  [[1.23,15,10,8,-.01,0,-.31],[.96,-10,-4,-5,-.01,.005,-.31],.99,0],
  [[1.42,-21,15,-6,.08,-.01,-.13],[1.72,6,3,2,.1,0,-.13],.72,0]
 ];
-const hues=['夜幕','松影','晚潮','赤霞','夜幕','夜幕','薄荷','蝶蓝','樱雾','雨霁','沙丘','蓝调','暮紫'];
+// Blender export rotates the local +X neck axis by -0.46 radians about Y.
+const neckAxis=new T.Vector3(Math.cos(.46),0,Math.sin(.46));
+const hues=['夜幕','松影','蝶蓝','桃绒','松影','夜幕','桃绒','蝶蓝','桃绒','松影','夜幕','蝶蓝','夜幕'];
 const shotColors=hues.map(name=>palette[sunsets.findIndex(row=>row[0]===name)]);
 if(shotColors.includes(undefined)||[shotColors,shots,cuts.slice(1)].some(rows=>rows.length!==ids.length))throw Error('Check film palettes');
 function draw(t){
@@ -795,6 +766,11 @@ function draw(t){
  animateObject(id,6*u,local);models[id].userData.applyPose();
  const [a,b,fit,roll]=shots[i],mix=.42*u+.58*smooth(u);
  const [dist,yaw,pitch,bank,x,z,y]=a.map((v,j)=>v+(b[j]-v)*mix);
+ if(id===0||id===1){
+  const angle=id===0?-.22+.90*mix:.68-.90*mix;
+  models[id].quaternion.setFromAxisAngle(neckAxis,angle);
+  models[id].updateMatrix();
+ }
  const portrait=smooth((1.05-cam.aspect)/.45),rad=Math.PI/180;
  const d=dist*Math.max(1,fit/cam.aspect);
  cam.rotation.set((90-pitch)*rad,0,yaw*rad,'ZXY');
