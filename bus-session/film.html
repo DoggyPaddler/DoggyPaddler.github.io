@@ -35,14 +35,14 @@ button:disabled{opacity:.35}
 <div id="loading" role="status" style="position:fixed;inset:45% 0 auto;text-align:center;font:14px monospace;color:#412037;letter-spacing:.1em">BUS SESSION   /   0%</div><canvas></canvas><footer><button disabled aria-label="开始"></button><input type=range min=0 max=1 step=any value=0 disabled aria-label="进度"></footer>
 <script type=module>
 const button=document.querySelector('button'),bar=document.querySelector('input'),canvas=document.querySelector('canvas');
-const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/8fd2a5beaf0bac6773f1.bin', 'assets/c64c4a4764287e322e3f.bin', 'assets/1b593668858f0002df92.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/cbede081587a1f0c58a0.bin', 'assets/4b1a8ee00adb93fbbda4.bin', 'assets/03b73c15748274a68d75.bin', 'assets/ba43a42d13e49dd7a58b.bin', 'assets/c9e2a29a3b9f6ba45ac9.bin', 'assets/89b355f45fda2f39e223.bin', 'assets/1ac620cee3c7d51173a3.bin', 'assets/24e23ffbc2051652a303.bin', 'assets/60b3c9aaf0c575f29bba.bin', 'assets/277d73449d903a91adee.bin', 'assets/edfcf6fe756b803d6ca0.bin', 'assets/73803641c5dbef83333a.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/64c5be6cdf071869c535.bin', 'assets/435738358667da94681a.bin', 'assets/4e6f5a1ff146e500a78b.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/11ee68d425b13083aa06.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/636813d603f84b77b2b3.bin'];
+const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/8fd2a5beaf0bac6773f1.bin', 'assets/c64c4a4764287e322e3f.bin', 'assets/1b593668858f0002df92.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/cbede081587a1f0c58a0.bin', 'assets/4b1a8ee00adb93fbbda4.bin', 'assets/03b73c15748274a68d75.bin', 'assets/ba43a42d13e49dd7a58b.bin', 'assets/c9e2a29a3b9f6ba45ac9.bin', 'assets/89b355f45fda2f39e223.bin', 'assets/260dbcffa6a754a2a58d.bin', 'assets/63cc18637717dc0e63ab.bin', 'assets/469af237b6c1b9a47da3.bin', 'assets/1ac620cee3c7d51173a3.bin', 'assets/24e23ffbc2051652a303.bin', 'assets/60b3c9aaf0c575f29bba.bin', 'assets/277d73449d903a91adee.bin', 'assets/edfcf6fe756b803d6ca0.bin', 'assets/73803641c5dbef83333a.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/7555663897efc464e13d.bin', 'assets/1f8179e4f178be756158.bin', 'assets/8748a2b28c5da4f330a2.bin', 'assets/64c5be6cdf071869c535.bin', 'assets/435738358667da94681a.bin', 'assets/4e6f5a1ff146e500a78b.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/60d35b9702c8024e1409.bin', 'assets/f2306b74178fefc3977f.bin', 'assets/11ee68d425b13083aa06.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/636813d603f84b77b2b3.bin'];
 let loaded=0;
 async function unzip(path){
  const response=await fetch(path);
  if(!response.ok)throw Error('资源加载失败 '+response.status);
  const output=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const status=document.getElementById('loading');
- if(status)status.textContent='BUS SESSION    /    '+Math.floor(++loaded*100/43)+'%';
+ if(status)status.textContent='BUS SESSION    /    '+Math.floor(++loaded*100/51)+'%';
  return output
 }
 try{
@@ -198,6 +198,30 @@ pigmentScene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
 })));
 
 
+function protectOpal(material,encoded,line=false){
+ if(material.userData.opalFinish)return;
+ material.userData.opalFinish=true;
+ material.defaultAttributeValues={...material.defaultAttributeValues,opal:[0]};
+ material.uniforms.lampPower=uni.flash600;
+ material.vertexShader='attribute float opal; varying float glassMask;\n'+
+  material.vertexShader.replace(/void main\(\)\s*\{/, 'void main(){glassMask=opal;');
+ material.fragmentShader='varying float glassMask; uniform float lampPower;\n'+
+  material.fragmentShader.replace(/void main\(\)/,'void paintSurface()')+`
+ void main(){
+  paintSurface();
+  if(glassMask>.5){
+   if(m==1||m==6){if(m==1||gl_FragColor.r>.03)gl_FragColor.b=1.;return;}
+   if(m==8){gl_FragColor.a=1.;return;}
+   float face=${line?'0.32':'clamp(abs(N.z)/max(.001,length(N)),0.,1.)'};
+   vec3 porcelain=vec3(.88,.855,.81)*(.64+.36*face);
+   vec3 glow=mix(vec3(1.,.84,.67),vec3(1.,.973,.89),smoothstep(0.,.97,face));
+   gl_FragColor.rgb=mix(porcelain,glow,lampPower);
+   ${encoded?'gl_FragColor.b=1.;':''}
+  }
+ }`;
+}
+
+protectOpal(pigmentSurface,false);
 const structureScene=new T.Scene();
 const pen=mat(`
 attribute vec3 tint;uniform float split,car,travel,letter;
@@ -230,6 +254,7 @@ void main(){
  if(hand>.5){alpha=.98;col=m==35||m==8||m==5?vec3(.1):m==36?vec3(.52,1.,.8):hand>2.5?vec3(1.,.32,.08):vec3(.98,.93,.73);}
  gl_FragColor=vec4(col,alpha);
 }`,{transparent:true,depthWrite:false,depthTest:false});
+protectOpal(pen,false,true);
 
 function drawStructure(){
  if(original||[2,30,31,32,34].includes(mode))return;
@@ -270,6 +295,11 @@ function attach(device,base,cad,bindings){
   const lists=pose.map(()=>[]);
   if(ids.length!==attr.count)throw Error('Rig vertex mismatch');
   for(let i=0;i<ids.length;i++)if(ids[i])lists[ids[i]].push(i*3);
+  // Derived strokes, sections and paper layers have rig IDs but no material slots.
+  if(geo.isBufferGeometry&&(device===20||device===19)&&geo!==inner&&base.attributes.opal&&!geo.attributes.opal){
+   const mask=Uint8Array.from(ids,(id,i)=>Number(id===4&&(device===19||rest[3*i+2]>.019)));
+   geo.setAttribute('opal',new T.BufferAttribute(mask,1))
+  }
   if(geo.isBufferGeometry&&device===9){
    const h=new Uint8Array(attr.count);
    for(let j=0;j<h.length;j++)h[j]=ids[j]<=3?ids[j]:0;
@@ -347,11 +377,16 @@ function applyPose(){
  return obj
 }
 const models=[],rodMap=[];
-const ids=[0, 2, 18, 6, 4, 15, 3, 5, 7, 13, 9, 17, 10];
+const ids=[0, 2, 18, 6, 4, 15, 3, 5, 20, 7, 13, 9, 19, 17, 10];
 for(let i=0;i<ids.length;i++){
  const [mesh,rig,cad]=await Promise.all(data.slice(3*i,3*i+3).map(unzip));
  const base=unpack(mesh),id=ids[i];
  if([3,15,5].includes(id))decodeParts(await unzip(data.at(id===3?-3:id===15?-2:-1)),base);
+ if(id===20||id===19){
+  decodeParts(await unzip(data.at(id===20?-5:-4)),base);
+  const micro=base.attributes.micro;
+  base.setAttribute('opal',new T.BufferAttribute(Uint8Array.from({length:micro.count},(_,k)=>Number(micro.getY(k)===-9)),1));
+ }
  const strokes=unpack(cad);
  if(id===9)for(const g of [base,strokes])g.translate(-.01015,-.02123802,0);
  const bindings=new Uint8Array(rig);
@@ -443,6 +478,12 @@ function finishParts(meta,geometry,ids,slots){
    finish[4*j]=m.rough;finish[4*j+1]=m.metal;finish[4*j+2]=m.coat;finish[4*j+3]=m.ior;
    texture[3*j]=m.coatR;texture[3*j+1]=+m.texture;texture[3*j+2]=m.name==="AR optical glass"?-1:+m.variation;
    if(m.name.startsWith('Beech '))texture[3*j+1]=1.25;
+   if(m.name==='Rose lacquer')texture[3*j+1]=-10;
+   if(m.name==='Signal orange')texture[3*j+1]=-11;
+   if(m.name==='Reflective lining'||m.name==='Porcelain')texture[3*j+1]=-12;
+   if(m.name==='LCD glass')texture[3*j+1]=-14;
+   if(m.name==='Aluminium')texture[3*j+1]=-13;
+   if(m.name==='Opal light')texture[3*j+1]=-9;
    if(m.name==='Pearl visor')texture[3*j+1]=-8;
    if(m.name==='QVGA')texture[3*j+1]=-4;
    if(m.name==='Key satin'||m.name==='Satin stainless')texture[3*j+1]=-5;
@@ -706,7 +747,7 @@ function instant(t){
 }
 // Seconds on the supplied screen recording, including the short lead-in.
 const secondsPerBeat=60/136;
-const cuts=[0,5.84,10.25,14.70,21.78,27.25,31.63,36.78,44.03,49.48,53.12,60.08,64.48,70.8];
+const cuts=[0,5.84,10.25,14.70,21.78,27.25,31.63,36.78,41.38,44.03,49.48,53.12,56.55,60.08,64.48,70.8];
 const duration=cuts.at(-1);
 bar.max=duration;bar.step='any';
 const cues={meeting:17.35,messages:28.44,sunshine:48.45};
@@ -717,6 +758,15 @@ function animateObject(id,t,beat){
  for(const m of pose)m.identity();
  const playing=true,actionTime=id===10?t*.79:id===9?time-53.12:t;
  switch(id){
+ case 20:{
+  pivot(3,'makeRotationZ',-2.39+2.43*ease((beat-.15)/4.85),0,0,.15);
+  uni.flash600.value=1;
+  break
+ }
+ case 19:{
+  uni.flash600.value=ease((beat-.65)/1.15)*(.96+.04*Math.cos((beat-2)*Math.PI/2));
+  break
+ }
  case 18:{
   // Form Archive EP-133 pad travel, sequenced in eighth notes.
   const step=beat*2, pads=[10,4,7,4,6,4,11,7,10,7,4,11,6,4,8,7];
@@ -805,15 +855,17 @@ const shots=[
  [[3.22,-15,7,-4,0,-.045,0],[3.05,9,3,2,0,-.045,0],.5,0],
  [[2.14,19,10,7,0,0,0],[1.85,-9,-6,-4,0,0,0],1.12,0],
  [[2.61,-24,14,-5,0,-.02,0],[2.31,10,5,4,0,-.018,0],.73,0],
+ [[2.72,22,12,3,.045,-.09,0],[2.48,-5,7,-2,.06,-.108,0],.91,0],
  [[2.73,-18,24,-10,0,.035,0],[2.48,12,10,8,0,.03,0],1.02,0],
  [[2.23,-19,17,2,0,-.04,0],[1.97,6,7,-1,0,-.04,0],1.21,0],
  [[1.07,15,10,8,-.01,0,-.31],[.84,-10,-4,-5,-.01,.005,-.31],.99,0],
+ [[2.62,-24,11,-3,0,-.092,-.06],[2.36,6,6,2,0,-.106,-.06],.87,0],
  [[2.38,-24,32,-4,0,0,0],[1.81,13,45,3,0,.02,-.085],1.19,0],
  [[1.59,-21,15,-6,.08,-.01,-.13],[1.93,6,3,2,.1,0,-.13],.72,0]
 ];
 // Blender export rotates the local +X neck axis by -0.46 radians about Y.
 const neckAxis=new T.Vector3(Math.cos(.46),0,Math.sin(.46));
-const hues=['夜幕','松影','夜幕','桃绒','夜幕','夜幕','桃绒','夜幕','松影','夜幕','雨霁','松影','松影'];
+const hues=['夜幕','松影','夜幕','桃绒','夜幕','夜幕','桃绒','夜幕','赤霞','松影','夜幕','雨霁','暮紫','松影','松影'];
 const shotColors=hues.map(name=>palette[sunsets.findIndex(row=>row[0]===name)]);
 if(shotColors.includes(undefined)||[shotColors,shots,cuts.slice(1)].some(rows=>rows.length!==ids.length))throw Error('Check film palettes');
 function draw(t){
