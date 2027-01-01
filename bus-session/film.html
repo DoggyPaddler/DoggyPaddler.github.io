@@ -81,7 +81,7 @@ const sunsets=[
 
 sunsets.push(["\u8776\u84dd", ["00aaff", "ff8866", "ffffff", "aaeeff"], "115599", "aaeeff"]);
 const palette=sunsets.map(([name,inks,sky,h])=>[sky,...inks,h].map(v=>new T.Vector3(...v.match(/../g).map(k=>parseInt(k,16)/255))));
-const inks=palette[0].map(v=>v.clone()),uni={inks:{value:inks.slice(0,5)},paperEnd:{value:inks[5]},m:{value:mode},num:{value:4},strength:{value:0.9},softness:{value:.90},coverage:{value:1},skyMix:{value:.33},px:{value:new T.Vector2()},smsLCD:{value:null},fasciaInk:{value:new T.Vector3()},steelInk:{value:new T.Vector3()},flash600:{value:0}};
+const inks=palette[0].map(v=>v.clone()),uni={inks:{value:inks.slice(0,5)},paperEnd:{value:inks[5]},m:{value:mode},num:{value:4},strength:{value:0.9},softness:{value:.90},coverage:{value:1},lcdActive:{value:0},skyMix:{value:.33},px:{value:new T.Vector2()},smsLCD:{value:null},fasciaInk:{value:new T.Vector3()},steelInk:{value:new T.Vector3()},flash600:{value:0}};
 const colors=`uniform float dedicatedInk;uniform int device;uniform float extent;uniform vec3 inks[5];uniform float num;uniform int m;
 vec3 ink(float i){return inks[1+int(mod(floor(i),num))];}
 float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.00583))));}
@@ -144,7 +144,7 @@ void main(){
   vec2 st=(q.xz/.0093-vec2(0.,19.15))/vec2(30.48,40.64)+.5;
   col=sqrt(texture2D(smsLCD,st).rgb);
  }
- gl_FragColor=vec4(col,1.);
+ gl_FragColor=vec4(col,displayFlag>.5?.96:1.);
 }`);
 
 const pigmentScene=new T.Scene();
@@ -153,7 +153,7 @@ pigmentScene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  vertexShader:`void main(){gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:colors+pigmentNoise+`
  uniform vec3 paperEnd;uniform float skyMix;uniform sampler2D source,zbuffer;
- uniform float softness,coverage;
+ uniform float softness,coverage,lcdActive;
  uniform float strength;
  uniform vec2 px;
  vec3 sampleInk(vec2 uv,float lod,vec3 ground){
@@ -196,6 +196,10 @@ pigmentScene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     diffuse+=sampleInk(at+vec2(cos(angle),sin(angle))*px*r*sqrt(float(i)/8.),lod,ground);
    }
    col=mix(sampleInk(uv,0.,ground),diffuse/8.,smoothstep(0.,.85,softness)*mix(.65,.91,scale));
+   if(lcdActive>.5){
+    vec4 face=textureLod(source,uv,0.);
+    if(abs(face.a-.96)<.006)col=mix(col,face.rgb,.82);
+   }
    col+=s*(g*.25+.08*(fibre(pos*.61)-.5))*(.47+.53*textureLod(source,at,lod).a);
   }
   gl_FragColor=vec4(col,1.);
@@ -278,7 +282,7 @@ function restoreEdges(){
 }
 const visor=pigmentSurface.clone();
 visor.uniforms=uni;visor.transparent=true;visor.depthWrite=false;
-visor.fragmentShader=visor.fragmentShader.replace('vec4(col,1.)','vec4(col,.14)');
+visor.fragmentShader=visor.fragmentShader.replace('vec4(col,displayFlag>.5?.96:1.)','vec4(col,.14)');
 function attach(device,base,cad,bindings){
  const current={cad,bindings},inner=null,pose=Array.from({length:271},()=>new T.Matrix4()),vibration=new Float32Array(26);
  let rigState;
@@ -585,50 +589,55 @@ const lcd=document.createElement('canvas');lcd.width=240;lcd.height=320;
 const ctx6300=lcd.getContext('2d'),lcdMap=new T.CanvasTexture(lcd);
 lcdMap.colorSpace=T.SRGBColorSpace;
 uni.smsLCD={value:lcdMap};uni.press6300={value:new T.Vector3(0,0,0)};
-// Five bits per row, including intermediate multi-tap letters and descenders.
-const smsDots={
- M:[17,27,21,21,17,17,17],g:[0,0,15,17,17,15,1,14],
- h:[16,16,30,17,17,17,17],i:[4,0,12,4,4,4,14],
- p:[0,0,30,17,17,30,16,16],q:[0,0,15,17,17,15,1,1],
- r:[0,0,22,25,16,16,16],s:[0,0,15,16,14,1,30],
- w:[0,0,17,17,21,21,10],x:[0,0,17,10,4,10,17],
- y:[0,0,17,17,17,15,1,14],m:[0,0,26,21,21,17,17],
- n:[0,0,30,17,17,17,17],o:[0,0,14,17,17,17,14],
- t:[0,8,30,8,8,9,6],u:[0,0,17,17,17,17,15],' ':[]
-};
 
-// Pixel lock screen. The recording timeline drives both seeking and playback.
-Object.assign(smsDots,{
- '1':[4,12,4,4,4,4,14],'8':[14,17,17,14,17,17,14],
- ':':[0,4,4,0,4,4,0],'0':[14,17,17,17,17,17,14],'6':[14,16,16,30,17,17,14]
-});
+// Nokia 6300 Series 40 study at native QVGA. The timeline drives every state.
 let lastScreen='';
 function lockScreen(age){
  const state=age<0?'lock':age<2?'message':'off';
  if(state===lastScreen)return;
  lastScreen=state;
- const c=ctx6300,dark='#100f24',light='#f6eaff';
- const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
- const text=(s,y,size,color)=>{
-  const start=(240-(s.length*6-1)*size)/2;
-  [...s].forEach((ch,i)=>smsDots[ch].forEach((bits,r)=>{
-   for(let j=0;j<5;j++)if(bits&(16>>j))box(start+(i*6+j)*size,y+r*size,size,size,color)
-  }))
- };
- box(0,0,240,320,state==='off'?'#060610':dark);
+ const c=ctx6300,ink='#10142e',white='#fffaff';
+ function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function grad(y,h,...colors){
+  const g=c.createLinearGradient(0,y,0,y+h);
+  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g
+ }
+ function text(s,x,y,size,color=white,align='center'){
+  c.font='bold '+size+'px Arial, sans-serif';c.textAlign=align;
+  c.fillStyle=color;c.fillText(s,x,y)
+ }
+ function envelope(x,y,w){
+  const h=w*.65;
+  box(x-2,y-2,w+4,h+4,ink);box(x,y,w,h,grad(y,h,'#fafafa','#a1b4d7'));
+  c.strokeStyle='#445187';c.lineWidth=2;c.beginPath();
+  c.moveTo(x,y+h);c.lineTo(x+w*.5,y+h*.32);c.lineTo(x+w,y+h);c.stroke();
+  c.beginPath();c.moveTo(x,y);c.lineTo(x+w*.5,y+h*.64);c.lineTo(x+w,y);
+  c.fillStyle=white;c.fill();c.stroke()
+ }
+ box(0,0,240,320,'#060610');
  if(state!=='off'){
-  for(let j=0;j<4;j++)box(12+j*10,33-j*6,7,6+j*6,light);
-  box(185,14,37,22,light);box(222,20,5,10,light);box(190,19,27,12,dark);
-  box(193,22,18,6,light);
+  // Dusky wave wallpaper, simple status strip and selection-key labels.
+  box(0,0,240,320,grad(0,320,'#171930','#525584','#949de3','#353763'));
+  for(let i=0;i<9;i++){
+   c.strokeStyle='rgba(226,228,255,'+(.28-i*.022)+')';c.lineWidth=3;
+   c.beginPath();c.moveTo(-10,227+i*6);c.bezierCurveTo(85,253-i*5,157,209+i*5,250,81+i*10);c.stroke()
+  }
+  for(let i=0;i<5;i++)box(6+i*5,23-i*4,3,4+i*4,white);
+  box(201,9,30,14,white);box(231,13,3,6,white);box(203,11,26,10,ink);
+  for(let i=0;i<4;i++)box(205+i*6,12,5,8,white);
+  box(94,10,11,11,white);box(97,13,5,5,ink);box(105,14,13,4,white);box(114,17,4,5,white);
+  text('18:06',231,49,19,white,'right');
+  box(0,283,240,37,grad(283,37,'#535982','#202446','#131630'));
+  box(0,283,240,1,'#b4b9ee');
   if(state==='lock'){
-   box(98,72,44,46,light);box(106,80,28,38,dark);
-   box(86,101,68,44,light);box(116,115,8,17,dark);
-   text('18:06',177,7,light)
+   text('Unlock',9,309,18,white,'left')
   }else{
-   box(0,56,240,220,light);
-   box(62,87,116,78,dark);box(70,95,100,62,light);
-   for(let i=0;i<10;i++)for(let x of [70+5*i,160-5*i])box(x,95+i*4,10,8,dark);
-   text('Miss you',195,5,dark)
+   envelope(126,10,22);
+   box(12,91,218,142,'#15173199');box(9,88,220,140,ink);
+   box(11,90,216,136,grad(90,136,'#ffffff','#dce0f8'));
+   envelope(94,106,52);
+   text('1 message',119,175,22,ink);text('received',119,201,22,ink);
+   text('Show',10,309,18,white,'left');text('Exit',230,309,18,white,'right')
   }
  }
  lcdMap.needsUpdate=true
@@ -739,7 +748,7 @@ const shots=[
  [[2.75,18,19,0,0,-.03,0],[2.57,-10,15,0,0,-.03,0],.94,0],
  [[1.43,4,14,6,-.135,-.073,0],[1.43,4,14,6,-.135,-.073,0],.78,-49],
  [[2.32,-23,14,-3,0,-.04,0],[2.78,8,26,2,0,-.20,0],.9,0],
- [[2.5,25,9,6,0,0,0],[2.26,-4,18,-4,0,0,0],.86,0],
+ [[1.03,43,12,5,.255,-.182,-.025],[.69,73,-5,-6,.315,-.204,-.028],.83,0],
  [[3.22,-15,7,-4,0,-.045,0],[3.05,9,3,2,0,-.045,0],.5,0],
  [[2.14,19,10,7,0,0,0],[1.85,-9,-6,-4,0,0,0],1.12,0],
  [[2.32,-17,-24,-5,.02,0,0],[1.91,8,-9,4,.02,0,0],1.05,0],
@@ -751,7 +760,7 @@ const shots=[
 ];
 // Blender export rotates the local +X neck axis by -0.46 radians about Y.
 const neckAxis=new T.Vector3(Math.cos(.46),0,Math.sin(.46));
-const hues=['夜幕','松影','蝶蓝','桃绒','松影','夜幕','桃绒','蝶蓝','桃绒','松影','夜幕','蝶蓝','夜幕'];
+const hues=['夜幕','松影','蝶蓝','桃绒','夜幕','夜幕','桃绒','蝶蓝','桃绒','松影','夜幕','蝶蓝','夜幕'];
 const shotColors=hues.map(name=>palette[sunsets.findIndex(row=>row[0]===name)]);
 if(shotColors.includes(undefined)||[shotColors,shots,cuts.slice(1)].some(rows=>rows.length!==ids.length))throw Error('Check film palettes');
 function draw(t){
@@ -762,6 +771,7 @@ function draw(t){
  uni.skyMix.value=hues[i]==='蝶蓝'?.33:1;
  for(const j of ids)models[j].visible=models[j].userData.lines.visible=j===id;
  uni.flash600.value=0;
+ uni.lcdActive.value=id===15?1:0;
  if(id===15)pair6300(inks.slice(1,5));
  animateObject(id,6*u,local);models[id].userData.applyPose();
  const [a,b,fit,roll]=shots[i],mix=.42*u+.58*smooth(u);
