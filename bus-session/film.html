@@ -892,7 +892,7 @@ function draw(t){
  inks.forEach((v,h)=>v.copy(shotColors[i][h]));
  uni.skyMix.value=hues[i]==='蝶蓝' ? .33 : 1;
  for(const j of ids)models[j].visible=models[j].userData.lines.visible=j===id;
- uni.strength.value=id===9?.63:id===21?.68:1;
+ uni.strength.value=1;
  uni.flash600.value=0;
  if(id===15)pair6300(inks.slice(1,5));
  animateObject(id,6*u,local);models[id].userData.applyPose();
