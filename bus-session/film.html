@@ -1,0 +1,729 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>勾手指尾 · Bus Session / 60s</title>
+<!--The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+<style>
+body{margin:0;background:#ffdaaa;overflow:hidden}canvas{display:block;width:100vw;height:100dvh}
+footer{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;width:min(76vw,450px);gap:14px;border-radius:40px;padding:7px 20px 7px 7px;background:#fff9;backdrop-filter:blur(14px);box-shadow:0 2px 24px #2509330e}
+button,input{cursor:pointer;margin:0}button{display:grid;place-items:center;width:38px;height:38px;border:none;background:#281c35;color:white;border-radius:100%}
+button:before{content:"";border:7px solid transparent;border-left:11px solid;border-right:0;margin-left:3px}
+button.on:before{border:solid;border-width:0 4px;width:5px;height:14px;margin:0}
+input{appearance:none;flex:1;min-width:0;height:28px;background:linear-gradient(to right,#281c35 var(--pct,0%),#34243738 0) center/100% 4px no-repeat}
+input::-webkit-slider-thumb{appearance:none;background:#281c35;width:13px;height:13px;border-radius:50%}
+button:disabled{opacity:.35}
+</style>
+<div id="loading" role="status" style="position:fixed;inset:45% 0 auto;text-align:center;font:14px monospace;color:#412037;letter-spacing:.1em">BUS SESSION   /   0%</div><canvas></canvas><footer><button disabled aria-label="开始"></button><input type=range min=0 max=60 step=.001 value=0 disabled aria-label="进度"></footer>
+<script type=module>
+const button=document.querySelector('button'),bar=document.querySelector('input'),canvas=document.querySelector('canvas');
+const [lib,...data]=['assets/789a331b801c044717f1.bin', 'assets/22a7bd634424b46c5bc5.bin', 'assets/e4e82b162997ede31030.bin', 'assets/160000aabdb58b3b9195.bin', 'assets/93f33498b44aa75904d1.bin', 'assets/d43706e7803ea138c883.bin', 'assets/a9148a244e4d1ecdea63.bin', 'assets/7642484bed2f73aba41b.bin', 'assets/b1d54fc0968fdc3f1ada.bin', 'assets/bd2f7b7673b2fec7d59c.bin', 'assets/9458ce92bbb51b8bb490.bin', 'assets/eda5ee8669bbe6eaf823.bin', 'assets/3d8135b4e839db126a5f.bin', 'assets/caee51e7e49835c3e37a.bin', 'assets/9406df56f54a7c0a6c85.bin', 'assets/aa99cfc9c9b6e01f78b9.bin', 'assets/6791e53ee980b8f0054f.bin', 'assets/40dd20d329a4d79e8647.bin', 'assets/ea6b5f3313230e46905f.bin', 'assets/d4cb478abc68a7fb7f94.bin', 'assets/81852e35369264d0325b.bin', 'assets/090a78f6386aa92b83f8.bin', 'assets/768a42b7ea4bbf9db38b.bin', 'assets/f9cd2b346157e5836149.bin', 'assets/f54a3c9b947d0b76db97.bin', 'assets/0ee230e3ba2f55a4186b.bin', 'assets/a6c6c8b63799662a6a35.bin', 'assets/84ba0a6cbeeb8792715e.bin', 'assets/23a671bb59ffcaab553c.bin', 'assets/ccbcdf0438f803d487fe.bin', 'assets/c9cb5c2d3d98d9b5e995.bin', 'assets/72959e7503dbb4cd3d5c.bin', 'assets/987c2f00cb2c43b05810.bin'];
+let loaded=0;
+async function unzip(path){
+ const response=await fetch(path);
+ if(!response.ok)throw Error('资源加载失败 '+response.status);
+ const output=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ const status=document.getElementById('loading');
+ if(status)status.textContent='BUS SESSION    /    '+Math.floor(++loaded*100/33)+'%';
+ return output
+}
+try{
+const url=URL.createObjectURL(new Blob([await unzip(lib)],{type:'text/javascript'})),T=await import(url);URL.revokeObjectURL(url);
+function unpack(buf){let offset=0;
+function read(type,n){const a=new type(buf,offset,n);offset+=a.byteLength;return a}
+function geo(){
+ const [n,count]=read(Uint32Array,2),g=new T.BufferGeometry(),p=Float32Array.from(read(Int16Array,3*n),q=>q/50000),v=read(Int8Array,n*6),norm=new Int8Array(n*3),col=new Uint8Array(n*3);
+ for(let k=0;k<n*3;k++){let j=k+3*Math.floor(k/3);norm[k]=v[j];col[k]=v[j+3]}
+ g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(norm,3,true));g.setAttribute('tint',new T.BufferAttribute(col,3,true));g.setIndex(new T.BufferAttribute(read(Uint32Array,count),1));return g
+}
+return geo()}
+const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(29,1,.2,6);
+const cam=camera,flat=new T.OrthographicCamera(-1,1,1,-1,0,2),mode=60,original=false;
+cam.up.set(0,0,1);renderer.setClearColor(0,0);
+const sunsets=[
+ ['余晖',["ff4455", "554466", "992266", "ffaa44"],'FFDDAA','FFAA44'],
+ ['晚潮',['126D81','72C9B6','143052','337C9C'],'B5E3EA','FCC1A1'],
+ ['暮紫',['60328C','E68EC4','291C51','9565C6'],'FFC1BC','DFACEC'],
+ ['赤霞',['D13135','FF9560','721C39','F15A39'],'FFF0D8','FF9D77'],
+ ['松影',['285647','B2BE65','102E30','52886A'],'D4E3BF','F1C088'],
+ ['夜幕',['202442','757BBA','100F24','484579'],'99A7EE','F6A4BB'],
+ ['蜜柚',['44152C','C13D52','FF895B','FFE296'],'FF97A1','FFEAA4'],
+ ['蓝调',['0B1751','3046BF','349BD5','92F2EC'],'464499','FBA7A4'],
+ ['沙丘',['382130','92412B','D69142','FFE6AE'],'C4958B','FADB94'],
+ ['薄荷',['042C3C','077068','49BA93','D0FFCA'],'68BEB6','FFF4BC'],
+ ['玫瑰',['420F40','A72268','FB65A1','FFDBD0'],'954078','FF996C'],
+ ['银湾',['121E32','384C60','86A2B9','FBE4DF'],'859FAF','F7C6AB'],
+ ['樱雾',['D87996','FFBBC6','843E61','FFDDCD'],'FFE5ED','F9C8D6'],
+ ['桃绒',['E79887','FFE2C9','9D5362','F7BDAB'],'FFF2E6','F5BCC4'],
+ ['藕荷',['B08DBA','F9BAD9','67496E','EBCBEE'],'FDE4F0','DFD5FA'],
+ ['晴空',['699FDB','C5EBFF','345984','96CDFA'],'D3EDFF','F8F2FD'],
+ ['冰川',['5498AB','ADE4E3','285676','B8DCFA'],'E2FAF8','BBD7F5'],
+ ['雨霁',['8D99D7','DDD8FF','484D87','A3C9F5'],'D5E3FF','FCE3EF']
+];
+
+sunsets.push(["\u8776\u84dd", ["00aaff", "ff8866", "ffffff", "aaeeff"], "115599", "aaeeff"]);
+const palette=sunsets.map(([name,inks,sky,h])=>[sky,...inks,h].map(v=>new T.Vector3(...v.match(/../g).map(k=>parseInt(k,16)/255))));
+const inks=palette[0].map(v=>v.clone()),uni={inks:{value:inks.slice(0,5)},paperEnd:{value:inks[5]},m:{value:mode},num:{value:4},strength:{value:0.9},softness:{value:.90},coverage:{value:1},skyMix:{value:.33},px:{value:new T.Vector2()},smsLCD:{value:null},fasciaInk:{value:new T.Vector3()},steelInk:{value:new T.Vector3()},flash600:{value:0}};
+const colors=`uniform float dedicatedInk;uniform int device;uniform float extent;uniform vec3 inks[5];uniform float num;uniform int m;
+vec3 ink(float i){return inks[1+int(mod(floor(i),num))];}
+float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.00583))));}
+`;
+const common=colors+`uniform float clock,strength,resolution;uniform vec3 cursor;varying vec3 q,N,V;varying float kind,value;
+float touch(vec3 p){vec4 a=projectionMatrix*modelViewMatrix*vec4(p,1.);return cursor.z*exp(-10.*pow(length(a.xy/a.w-cursor.xy),2.));}
+`;
+function mat(v,f,opts={}){
+ if(f.includes('phonePaint(')){
+  v='attribute float phoneZone; varying float housing;\n'+v.replace(/void main\(\)\s*\{/, 'void main(){housing=phoneZone;');
+  f=`varying float housing;
+  uniform vec3 fasciaInk,steelInk;
+  vec3 phonePaint(vec3 paint,float amount){
+   return housing<.5?paint:mix(paint,housing<1.5?fasciaInk:steelInk,amount);
+  }
+  `+f;
+ }
+ // Keep hand contrast on the original triangles and strokes, with no extra pass.
+ v='attribute float handId; varying float hand;\n'+v.replace(/void main\(\)\s*\{/, 'void main(){hand=handId;');
+ f='varying float hand;\n'+f;
+ return new T.ShaderMaterial({uniforms:uni,vertexShader:common+v,fragmentShader:colors+'uniform mat4 modelViewMatrix;uniform float clock,strength;varying vec3 q,N,V;varying float kind,value;'+f,side:T.DoubleSide,...opts})}
+
+const solid=`attribute vec3 tint;void main(){q=position;N=normalMatrix*normal;kind=round(tint.b*255.);value=tint.r;V=tint;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+
+const frostTarget=new T.WebGLRenderTarget(1,1,{
+ depthTexture:new T.DepthTexture(1,1),generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter
+});
+
+const pigmentNoise=`
+float fibre(vec2 p){
+ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+ return mix(mix(rand(i),rand(i+vec2(1,0)),f.x),mix(rand(i+vec2(0,1)),rand(i+1.),f.x),f.y);
+}`;
+const pigmentVertex='attribute vec3 micro;varying float displayFlag;'+solid.replace('void main(){','void main(){displayFlag=float(micro.y == -4.);');
+const pigmentSurface=mat(pigmentVertex,pigmentNoise+`
+varying float displayFlag;uniform sampler2D smsLCD;
+void main(){
+ vec3 n=normalize(N);
+ vec2 uv=q.xy+q.z*vec2(.49,.83);
+ float pool=.57*fibre(uv*8.)+.29*fibre(uv*23.)+.14*fibre(uv*85.);
+ float lit=dot(n,normalize(vec3(-.48,.72,.62)));
+ float rim=pow(1.-abs(n.z),2.);
+ float id=kind==0.?0.:kind==4.?2.:kind==7.?1.:kind==3.?3.:mod(kind+1.,4.);
+ vec3 dye=ink(id);
+ if(kind==5.||kind==6.)dye=kind==5.?inks[0]:ink(2.);
+ if(hand>.5)dye=hand>2.5?ink(1.):ink(2.);
+ vec3 col;
+ if(m==59){
+  dye=mix(dye,ink(mod(id+1.,4.)),.52*smoothstep(.42,.8,pool));
+  dye=phonePaint(dye,.94);
+  float load=clamp(.79-.26*lit+.12*rim-.14*value+strength*(pool-.45)*1.2,.14,1.);
+  col=mix(inks[0],dye,load)*(.93+.12*lit);
+ }else{
+  float fade=smoothstep(-.38,.46,q.x*.7+q.y*.28+q.z+.12*lit);
+  col=mix(dye,ink(mod(id+1.,4.)),fade*.67)*(.85+.24*lit);
+  if(housing>.5)col=phonePaint(col,.91)*(.9+.14*lit);
+  col+=.15*rim+.16*pow(max(0.,lit),8.);
+ }
+ if(displayFlag>.5){
+  vec2 st=(q.xz/.0093-vec2(0.,19.15))/vec2(30.48,40.64)+.5;
+  col=mix(col,sqrt(texture2D(smsLCD,st).rgb),.75);
+ }
+ gl_FragColor=vec4(col,1.);
+}`);
+
+const pigmentScene=new T.Scene();
+pigmentScene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+ uniforms:{...uni,source:{value:frostTarget.texture},zbuffer:{value:frostTarget.depthTexture}},
+ vertexShader:`void main(){gl_Position=vec4(position.xy,0.,1.);}`,
+ fragmentShader:colors+pigmentNoise+`
+ uniform vec3 paperEnd;uniform float skyMix;uniform sampler2D source,zbuffer;
+ uniform float softness,coverage;
+ uniform float strength;
+ uniform vec2 px;
+ vec3 sampleInk(vec2 uv,float lod,vec3 ground){
+  vec4 c=textureLod(source,uv,lod);
+  return c.rgb+(1.-c.a)*ground;
+ }
+ void main(){
+  vec2 pos=gl_FragCoord.xy,uv=pos*px;
+  float size=min(1./px.x,1./px.y);
+  float s=strength;
+  float g=rand(pos)-.5;
+  vec2 jitter=vec2(g,rand(pos.yx+39.)-.5);
+  float z=texture2D(zbuffer,uv).r;
+  float farSide=smoothstep(.928,.967,z);
+  vec3 col;
+  if(m==59){
+   vec2 p=pos/size;
+   vec2 warp=vec2(fibre(p*47.),fibre(p*54.+25.))-.5;
+   vec2 at=uv+px*size*s*(warp*.008+jitter*.0028);
+   float paper=fibre(pos*vec2(.38,.84))-.5;
+   float wet=fibre(p*9.)*.63+fibre(p*31.)*.37;
+   vec3 base=sampleInk(at,0.,inks[0]);
+   vec3 bleed=sampleInk(at,log2(max(1.,size*(.001+s*.016))),inks[0]);
+   vec3 bloom=sampleInk(at,log2(max(1.,size*.036)),inks[0]);
+   col=mix(base,bleed,s*(.12+.69*wet+.12*farSide));
+   col=mix(col,bloom,s*.23);
+   col-=max(bleed-base,vec3(0.))*(.37+wet)*s;
+   col+=s*(.057*paper+.049*g+.042*(wet-.5));
+  }else{
+   vec3 ground=mix(inks[0],paperEnd,skyMix*(2.*(1.-uv.y)+uv.x)/3.);
+   
+   float scale=clamp(coverage,.14,1.);
+   float r=max(.7,softness*size*(.005+.014*farSide)*scale);
+   vec2 at=uv+px*r*jitter*1.4;
+   float lod=log2(max(1.,r*.85));
+   vec3 diffuse=vec3(0.);
+   for(int i=0;i<8;i++){
+    float angle=2.4*float(i);
+    diffuse+=sampleInk(at+vec2(cos(angle),sin(angle))*px*r*sqrt(float(i)/8.),lod,ground);
+   }
+   col=mix(sampleInk(uv,0.,ground),diffuse/8.,smoothstep(0.,.85,softness)*mix(.65,.91,scale));
+   col+=s*(g*.25+.08*(fibre(pos*.61)-.5))*(.47+.53*textureLod(source,at,lod).a);
+  }
+  gl_FragColor=vec4(col,1.);
+ }`
+})));
+
+
+const structureScene=new T.Scene();
+const pen=mat(`
+attribute vec3 tint;uniform float split,car,travel,letter;
+void main(){
+ q=position;V=tint;
+ if(m==5){
+  float breath=.5+.5*sin(clock*1.34);
+  q.z+=q.z*strength*(.018+.13*breath)+.006*strength*sin(8.*q.z+clock*1.34);
+  q.xy*=1.+.024*strength*breath;
+ }
+ if(m==28||m==29)q.xy=mat2(cos(split),sin(split),-sin(split),cos(split))*q.xy;
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
+ gl_Position.z-=.00009*gl_Position.w;
+}`,`
+uniform float split;
+void main(){
+ if(m==28&&((split>0.)!=(fract(gl_FragCoord.x/(3.+strength*21.)+clock*.35)<.5)))discard;
+ if(m==20&&q.x>(strength-.5)*.74)discard;
+ float id=V.r>.8?(V.g>.58?0.:2.):(V.g>.91?3.:1.);
+ vec3 col=ink(id)*.38;
+ float alpha=.34;
+ if(m==0||m==1||m==6||m==15||m==17||m==24||m==36||m==37||m==38){
+  col=m==6?vec3(1.,.68,.26):m==36?vec3(.49,.88,.71):mix(vec3(.74,.96,1.),ink(id),.22);
+  alpha=m==36?.18:m==6?.23:.32;
+ }
+ if(m==3||m==4||m==13||m==14||m==35)col=vec3(.08,.07,.08);
+ if(m==8||m==21||m==38)alpha=.21;
+ if(m==9||m==7)alpha=.22;
+ if(m==27||m==28)col=ink(id);
+ if(hand>.5){alpha=.98;col=m==35||m==8||m==5?vec3(.1):m==36?vec3(.52,1.,.8):hand>2.5?vec3(1.,.32,.08):vec3(.98,.93,.73);}
+ gl_FragColor=vec4(col,alpha);
+}`,{transparent:true,depthWrite:false,depthTest:false});
+
+function drawStructure(){
+ if(original||[2,30,31,32,34].includes(mode))return;
+ // For shaded views, let opaque surfaces hide edges on the far side.
+ pen.depthTest=![0,1,3,5,6,7,8,9,26,27,35,36].includes(mode);
+ renderer.autoClear=false;
+ try{
+  if(mode===28){
+   for(const sign of [-1,1]){uni.split.value=sign*.115;renderer.render(structureScene,camera)}
+   uni.split.value=0
+  }else renderer.render(structureScene,camera)
+ }finally{renderer.autoClear=true}
+}
+
+
+function renderDiffusion(){
+ frostTarget.setSize(canvas.width,canvas.height);
+ renderer.setRenderTarget(frostTarget);
+ renderer.render(scene,camera);
+ drawStructure();
+ renderer.setRenderTarget(null);
+ if(mode!==58){renderer.render(pigmentScene,flat);return}
+}
+// A second, faint CAD pass uses the original surface depth, so rear lines stay hidden.
+const detailPen=new T.ShaderMaterial({
+ uniforms:{...uni,depthMap:{value:frostTarget.depthTexture}},
+ vertexShader:pen.vertexShader,
+ fragmentShader:pen.fragmentShader.replace('void main(){',`
+ uniform sampler2D depthMap;
+ uniform vec2 px;
+ void main(){
+  if(gl_FragCoord.z>texture2D(depthMap,gl_FragCoord.xy*px).r+.000001)discard;
+ `).replace('float alpha=.34;', 'float alpha=.125;'),
+ transparent:true,depthTest:false,depthWrite:false
+});
+function restoreEdges(){
+ structureScene.overrideMaterial=detailPen;
+ renderer.autoClear=false;
+ try{renderer.render(structureScene,camera)}
+ finally{renderer.autoClear=true;structureScene.overrideMaterial=null}
+}
+const visor=pigmentSurface.clone();
+visor.uniforms=uni;visor.transparent=true;visor.depthWrite=false;
+visor.fragmentShader=visor.fragmentShader.replace('vec4(col,1.)','vec4(col,.14)');
+function attach(device,base,cad,bindings){
+ const current={cad,bindings},inner=null,pose=Array.from({length:271},()=>new T.Matrix4()),vibration=new Float32Array(26);
+ let rigState;
+ function bindRig(){
+ const centers=[],groups=[];
+ function bind(geo,ids,rotateNormals=false,only=-1,slot=only){
+  if(only!==-1){
+   const old=groups.findIndex(g=>g.slot===slot);
+   if(old>=0)groups.splice(old,1)
+  }
+  const attr=geo.attributes.position,rest=attr.array.slice(),normal=rotateNormals?geo.attributes.normal:null;
+  const lists=pose.map(()=>[]);
+  if(ids.length!==attr.count)throw Error('Rig vertex mismatch');
+  for(let i=0;i<ids.length;i++)if(ids[i])lists[ids[i]].push(i*3);
+  if(geo.isBufferGeometry&&device===9){
+   const h=new Uint8Array(attr.count);
+   for(let j=0;j<h.length;j++)h[j]=ids[j]<=3?ids[j]:0;
+   geo.setAttribute('handId',new T.BufferAttribute(h,1))
+  }
+  if(geo===base||geo===inner)lists.forEach((list,id)=>{
+   if(!list.length||geo===inner&&centers[id])return;
+   const box=new T.Box3(),p=new T.Vector3();
+   for(const j of list)box.expandByPoint(p.fromArray(rest,j));
+   centers[id]=box.getCenter(new T.Vector3())
+  });
+  // Map every representation, including wire, contour and slab vertices,
+  // to the same saddle-to-nut envelope in the unrotated instrument frame.
+  const envelope=device<2?new Float32Array(attr.count):null;
+  if(envelope)for(let id=20;id<26;id++){
+   const length=device?[868,866,865,863.6][id-20]:[651,649,647,650,648,646][id-20];
+   for(const j of lists[id]){
+    const x=(rest[j]*Math.cos(.46)+rest[j+2]*Math.sin(.46))*(device?1000/1.06:1000)-(device?460:327);
+    if(x> -length+.65&&x<-.65)envelope[j/3]=Math.sin(-Math.PI*x/length)
+   }
+  }
+  groups.push({slot,only,attr,rest,normal,envelope,norm:normal?.array.slice(),lists:lists.map(x=>Uint32Array.from(x)),last:pose.map(()=>new T.Matrix4())})
+ }
+ const n=base.attributes.position.count;
+ bind(base,current.bindings.subarray(0,n),true);bind(current.cad,current.bindings.subarray(n,n+current.cad.attributes.position.count));
+ rigState={source:base,centers,groups,bind}
+}
+function applyPose(){
+ for(const {only,attr,rest,normal,envelope,norm,lists,last} of rigState.groups){
+  if(only!==-1&&mode!==only)continue;
+  let dirty=false;
+  for(let id=1;id<lists.length;id++){
+   if(device===7&&(id===3||id===4)){
+    if(!lists[id].length||last[id].fold===fold&&last[id].equals(pose[id]))continue;
+    last[id].copy(pose[id]);last[id].fold=fold;dirty=true;
+    for(const j of lists[id]){
+     const p=rainBend(rest[j],rest[j+1],rest[j+2],id,norm,j,normal?.array);
+     p.z+=pose[id].elements[14];p.toArray(attr.array,j)
+    }
+    continue
+   }
+   if(!lists[id].length||last[id].equals(pose[id]))continue;
+   const translateOnly=id>=20&&id<26&&device<2;
+   dirty=true;last[id].copy(pose[id]);
+   const e=pose[id].elements,out=attr.array;
+   for(const j of lists[id]){
+    const x=rest[j],y=rest[j+1],z=rest[j+2];
+    out[j]=e[0]*x+e[4]*y+e[8]*z+e[12];
+    out[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];
+    out[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+    if(envelope&&id>=20&&id<26){
+     const d=vibration[id]*(envelope[j/3]-1);
+     out[j]-=.4052*d;out[j+1]+=.40849*d;out[j+2]+=.8179*d
+    }
+    if(norm&&!translateOnly){
+     const a=norm[j],b=norm[j+1],c=norm[j+2],dst=normal.array;
+     dst[j]=e[0]*a+e[4]*b+e[8]*c;dst[j+1]=e[1]*a+e[5]*b+e[9]*c;dst[j+2]=e[2]*a+e[6]*b+e[10]*c
+    }
+   }
+  }
+  if(dirty){attr.needsUpdate=true;if(normal)normal.needsUpdate=true}
+ }
+}
+
+ bindRig();
+ const obj=new T.Mesh(base,device===16?[pigmentSurface,visor]:pigmentSurface),lines=new T.LineSegments(cad,pen);
+ lines.matrixAutoUpdate=false;lines.matrix=obj.matrix;
+ // Rest-pose bounds include moving parts; the loose print can fall beyond them.
+ for(const g of [base,cad]){
+  g.computeBoundingSphere();g.boundingSphere.radius+=device===14?.75:.08;
+ }
+ lines.frustumCulled=obj.frustumCulled=device!==6;
+ scene.add(obj);structureScene.add(lines);
+ obj.userData={bones:pose,vibration,applyPose,lines};
+ return obj
+}
+const models=[];
+const ids=[0, 2, 1, 6, 9, 15, 4, 10, 16, 14];
+for(let i=0;i<ids.length;i++){
+ const [mesh,rig,cad]=await Promise.all(data.slice(3*i,3*i+3).map(unzip));
+ const base=unpack(mesh),id=ids[i];
+ if(id===15||id===16)decodeParts(await unzip(data.at(id===15?-2:-1)),base);
+ const strokes=unpack(cad);
+ if(id===9)for(const g of [base,strokes])g.translate(-.01015,-.02123802,0);
+ models[id]=attach(id,base,strokes,new Uint8Array(rig));
+}
+function playParts(obj,i,beat){
+ const pose=obj.userData.bones,u=beat%1;
+ for(const p of pose)p.identity();
+ function pivot(id,axis,a,x,y,z){const m=pose[id],c=new T.Vector3(x,y,z);m[axis](a);m.setPosition(c.clone().sub(c.applyMatrix4(m)))}
+ function movePart(id,x,y,z){pose[id].setPosition(x,y,z)}
+ if(i===2){
+    const hit=Math.floor(beat)%8,amp=Math.exp(-5*u);
+   const id=[24,23,14,23,24,12,14,22][hit];
+   const strike=Math.sin(Math.PI*Math.min(1,u*1.7))**2;
+   function hinge(id,axis,a,x,y,z){pivot(id,axis,a,x*.00062,y*.00062,(z-550)*.00062)}
+   if(id===24){
+    hinge(24,'makeRotationX',.35*strike,0,90,80);
+    hinge(25,'makeRotationX',.12*strike,0,318,17);
+    movePart(11,0,-.001*Math.pow(strike,8),0)
+   }else if(id===22)hinge(22,'makeRotationX',.105*amp*Math.sin(u*16),410,-195,1058);
+   else if(id===23){
+    movePart(23,0,0,-.008*strike);
+    hinge(26,'makeRotationX',.067*strike,570,473,17)
+   }else movePart(id,0,0,-.0016*amp*Math.sin(u*22));
+   hinge(21,'makeRotationY',Math.sin((beat%2)*Math.PI*3)*.048*Math.exp(-2*(beat%2)),-485,-144,958);
+
+ }else{
+ const count=i?4:6;
+ for(let j=0;j<count;j++){
+ // Single bass plucks and a staggered six-string strum.
+ const age=i===1?(beat-j+count)%count:(beat+.35-j*.065+4)%2;
+ const v=(i===1?.012:.007)*Math.sin(age*15)*Math.exp(-age*1.9);
+ obj.userData.vibration[20+j]=v;
+ movePart(20+j,-.4052*v,.40849*v,.8179*v);
+ }
+ }
+}
+const smooth=x=>(x=Math.max(0,Math.min(1,x)),x*x*(3-2*x));
+let time=0,start=0,running=false,frame;
+const ease=smooth;
+let pose,device;
+function pivot(id,axis,a,x,y,z){
+ const m=pose[id],p=new T.Vector3(x,y,z);
+ m[axis](a);m.setPosition(p.clone().sub(p.applyMatrix4(m)))
+}
+function movePart(id,x,y,z){const e=pose[id].elements;e[12]+=x;e[13]+=y;e[14]+=z}
+function decodeParts(buffer,geometry,calibration){
+ const size=new DataView(buffer).getUint32(0,true);
+ const meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,size)));
+ const idx=geometry.index.array,n=idx.length/3;
+ if(buffer.byteLength!==4+size+3*n)throw Error('Parts and mesh versions differ');
+ const ids=new Uint16Array(buffer,4+size,n),slots=new Uint8Array(buffer,4+size+2*n,n);
+ if(calibration)for(const m of meta.materials){
+  if(calibration[m.name])[m.rough,m.metal,m.coat]=calibration[m.name]
+ }
+ // Keep face ordering intact for picking, linkage indices and CAD strokes.
+ if(meta.materials.some(m=>m.alpha<1)){
+  let first=0;
+  for(let f=1;f<=n;f++){
+   const alpha=meta.materials[slots[first]].alpha??1;
+   if(f<n&&(meta.materials[slots[f]].alpha??1)===alpha)continue;
+   geometry.addGroup(3*first,3*(f-first),alpha<1?1:0);first=f
+  }
+ }
+ return finishParts(meta,geometry,ids,slots)
+}
+function finishParts(meta,geometry,ids,slots){
+ const idx=geometry.index.array,n=idx.length/3;
+ const v=geometry.attributes.position.count;
+ const colors=new Float32Array(3*v),finish=new Float32Array(4*v),texture=new Float32Array(3*v);
+ // Assign only the 6300's fascia, stainless housing and legends to palette zones.
+ const phoneZone=new Float32Array(v);
+ const zones=meta.materials.some(m=>m.name==='QVGA')?
+  {'Black ceramic':1,'Piano black':1,'Key legends':1,'Key satin':2,'Satin stainless':2,'Bright rim':2,'Ivory':2}:null;
+ const faceOf=new Int32Array(meta.parts.length);
+ for(let f=0;f<n;f++){
+  const m=meta.materials[slots[f]];faceOf[ids[f]]=f;
+  for(let k=3*f;k<3*f+3;k++){
+   const j=idx[k];if(zones)phoneZone[j]=zones[m.name]||0;colors.set(m.rgb,3*j);
+   finish[4*j]=m.rough;finish[4*j+1]=m.metal;finish[4*j+2]=m.coat;finish[4*j+3]=m.ior;
+   texture[3*j]=m.coatR;texture[3*j+1]=+m.texture;texture[3*j+2]=m.name==="AR optical glass"?-1:+m.variation;
+   if(m.name.startsWith('Beech '))texture[3*j+1]=1.25;
+   if(m.name==='Pearl visor')texture[3*j+1]=-8;
+   if(m.name==='QVGA')texture[3*j+1]=-4;
+   if(m.name==='Key satin'||m.name==='Satin stainless')texture[3*j+1]=-5;
+   if(m.name==='Black ceramic'||m.name==='Piano black')texture[3*j+1]=-7;
+   if(m.name==='Snap steel'||m.name==='Keymat')texture[3*j+1]=-6;
+   if(m.name==='Coated optic')texture[3*j+1]=-3;
+   if(m.name==='Flash diffuser')texture[3*j+1]=-1;
+   if(m.name==='Tangerine PU')texture[3*j+1]=1;
+   if(m.name==='Champagne foil'||m.name==='Crimson ink')texture[3*j+1]=-2;
+   if(m.name.startsWith('Maple •'))texture[3*j+1]=2;
+   if(/^(Mystic Surf|Cherry|Petrol|Sapphire)/.test(m.name))texture[3*j+1]=3
+  }
+ }
+ for(const [name,values,dim] of [['phoneZone',phoneZone,1],['albedo',colors,3],['finish',finish,4],['micro',texture,3]])geometry.setAttribute(name,new T.BufferAttribute(values,dim));
+ return {...meta,ids,slots,faceOf}
+}
+
+function pair6300(swatches){
+ const y=c=>c.x*.2126+c.y*.7152+c.z*.0722;
+ const sorted=swatches.slice().sort((a,b)=>y(a)-y(b));
+ const face=uni.fasciaInk.value.copy(sorted[0]),shell=uni.steelInk.value.copy(sorted.at(-1));
+ // Keep separation with pastel and night palettes without changing the shared inks.
+ if(y(face)>.29)face.multiplyScalar(.29/y(face));
+ if(y(shell)<.68)shell.lerp(new T.Vector3(1,1,1),(.68-y(shell))/(1-y(shell)));
+}
+
+const fingerJoints=[[[-31.0, 0.0, 21.0], [-34.97773742675781, -1.3922080993652344, 60.77737045288086], [-37.56326675415039, -2.2971434593200684, 86.63265991210938]], [[-10.0, 0.0, 25.0], [-11.034674644470215, -0.44985854625701904, 69.98585510253906], [-11.724457740783691, -0.7497642040252686, 99.97642517089844]], [[11.0, 0.0, 23.0], [13.513473510742188, -1.6756489276885986, 64.89122009277344], [15.129278182983398, -2.752851963043213, 91.8212890625]], [[30.0, 0.0, 14.0], [35.350589752197266, -3.009706735610962, 47.441184997558594], [38.655364990234375, -4.868643283843994, 68.09603881835938]], [[-26.0, -9.0, -36.0], [-43.79979705810547, -17.731975555419922, -2.415477752685547], [-51.00967025756836, -21.76950454711914, 26.424009323120117]]];
+
+// Local hinge transforms in the same order as hand.py. The second palm
+// faces the first, with a lane on either side for the crossing fingers.
+function promisePose(time){
+ const t=time%7,s=.00275;
+ const sweep=(a,b,c,d)=>ease((t-a)/(b-a))-ease((t-c)/(d-c));
+ const approach=sweep(.45,2.45,4.55,6.55),hook=sweep(2.3,3.15,3.85,4.7);
+ for(const side of [1,-1]){
+  const off=side===1?0:20;
+  const world=new T.Matrix4().makeRotationZ(side===1?0:Math.PI);
+  const local=world.clone().invert();
+  const start=new T.Vector3(-94,15,0).multiplyScalar(s);
+  const base=new T.Matrix4().makeRotationY(.24+.37*approach);
+  const target=new T.Vector3(-65+43.5*approach,23.5,20+9*approach).multiplyScalar(s);
+  target.sub(new T.Vector3(30,0,14).multiplyScalar(s).applyMatrix4(base));
+  base.setPosition(target);
+  function put(id,m){
+   pose[off+id].copy(world).multiply(m).multiply(new T.Matrix4().makeTranslation(-start.x,-start.y,0)).multiply(local);
+  }
+  put(1,base);put(2,base);
+  fingerJoints.forEach((chain,i)=>{
+   const parent=base.clone();
+   chain.forEach(([x,y,z],j)=>{
+    const a=i===3?[.025,1.38,1.19][j]*hook*.65:
+     (i===4?[.62,.67,.45]:[i===2?1.69:1.48,1.42,.97])[j]*(.28+.72*sweep(.08,1.7,5.3,6.92));
+    const axis=i===4?new T.Vector3(.5,.86,0).normalize():new T.Vector3(1,0,0);
+    const h=new T.Matrix4().makeRotationAxis(axis,a);
+    if(j===0)h.premultiply(new T.Matrix4().makeRotationY((i===3?.11:i===4?0:-.27)*approach));
+    const p=new T.Vector3(x,y,z).multiplyScalar(s);
+    h.setPosition(p.clone().sub(p.applyMatrix4(h)));
+    parent.multiply(h);put(3+i*3+j,parent)
+   })
+  })
+ }
+ return hook>.95?'PROMISE':t<3.5?'REACH':'RELEASE'
+}
+
+// Shared by Blender and the web viewer. Debounced multi-tap entry on a 12-key pad.
+const smsKeys='123456789*0#',smsLetters=['','abc','def','ghi','jkl','mno','pqrs','tuv','wxyz','',' ',''];
+const taps=[];
+let smsTime=.65;
+for(const letter of 'miss you'){
+ const i=smsLetters.findIndex(s=>s.includes(letter));
+ if(taps.at(-1)?.i===i)smsTime+=.63;
+ for(let j=0;j<=smsLetters[i].indexOf(letter);j++){
+  const duration=.365-.009*taps.length;
+  taps.push({i,start:smsTime,duration,preview:smsLetters[i][j]});
+  smsTime+=duration;
+ }
+ taps.at(-1).last=true;smsTime+=.095
+}
+const smsPeriod=Math.ceil(smsTime+3);
+function smsFrame(t){
+ const phase=t%smsPeriod;
+ let msg='',pending='',i=-1,travel=0,compression=0;
+ for(const e of taps){
+  const u=(phase-e.start)/e.duration;
+  if(u<0)break;
+  if(u<1){
+   i=e.i;
+   travel=ease(u/.36)-ease((u-.53)/.43);
+   compression=ease((travel-.12)/.8)
+  }
+  if(u>=.3){pending=e.preview;if(e.last){msg+=pending;pending=''}}
+ }
+ const light=1-ease((phase-smsTime-1.55)/.42);
+ return {msg:(msg+pending).replace(/^./,c=>c.toUpperCase()),i,travel,compression,light,phase}
+}
+
+const lcd=document.createElement('canvas');lcd.width=240;lcd.height=320;
+const ctx6300=lcd.getContext('2d'),lcdMap=new T.CanvasTexture(lcd);
+lcdMap.colorSpace=T.SRGBColorSpace;
+uni.smsLCD={value:lcdMap};uni.press6300={value:new T.Vector3(0,0,0)};
+// Five bits per row, including intermediate multi-tap letters and descenders.
+const smsDots={
+ M:[17,27,21,21,17,17,17],g:[0,0,15,17,17,15,1,14],
+ h:[16,16,30,17,17,17,17],i:[4,0,12,4,4,4,14],
+ p:[0,0,30,17,17,30,16,16],q:[0,0,15,17,17,15,1,1],
+ r:[0,0,22,25,16,16,16],s:[0,0,15,16,14,1,30],
+ w:[0,0,17,17,21,21,10],x:[0,0,17,10,4,10,17],
+ y:[0,0,17,17,17,15,1,14],m:[0,0,26,21,21,17,17],
+ n:[0,0,30,17,17,17,17],o:[0,0,14,17,17,17,14],
+ t:[0,8,30,8,8,9,6],u:[0,0,17,17,17,17,15],' ':[]
+};
+let lcdStamp='';
+function updateLCD(f){
+ const blink=Math.floor(f.phase*2)%2===0;
+ const stamp=f.msg+blink+Math.round(30*f.light);
+ if(stamp===lcdStamp)return;
+ lcdStamp=stamp;
+ const c=ctx6300;
+ c.fillStyle='#f6faff';c.fillRect(0,0,240,320);
+ const dot=4,step=6*dot,left=(lcd.width-('Miss you'.length*step-dot))/2,top=lcd.height/2-4*dot;
+ c.fillStyle='#122545';
+ for(const [i,ch] of Array.from(f.msg).entries()){
+  smsDots[ch].forEach((bits,row)=>{
+   for(let col=0;col<5;col++)if(bits&(16>>col))c.fillRect(left+i*step+col*dot,top+row*dot,dot,dot)
+  })
+ }
+ if(blink)c.fillRect(left+step*f.msg.length,top,dot,8*dot);
+ c.fillStyle='rgba(6,12,18,'+(1-f.light)+')';c.fillRect(0,0,240,320);
+ lcdMap.needsUpdate=true
+}
+function smsPose(t){
+ const f=smsFrame(t),i=f.i,d=.0093;
+ updateLCD(f);
+ if(i<0)uni.press6300.value.set(0,0,0);
+ else{
+  movePart(10+i,0,d*(.04*f.travel+.47*f.compression),0);
+  movePart(50+i,0,d*.47*f.compression,0);
+  const k=1-.92*f.compression;
+  pose[30+i].makeScale(1,k,1).setPosition(0,-2.04*d*(1-k),0);
+  uni.press6300.value.set((i%3-1)*11.98*d,(-25.93-5.91*Math.floor(i/3))*d,f.compression)
+ }
+ return f.light===0?'STANDBY':'SMS   /   '+f.msg+(i>=0?'   ['+smsKeys[i]+']':'')
+}
+
+function instant(t){
+    const d=.00555,cycle=t%6.4;
+   const ramp=(a,b)=>ease((cycle-a)/(b-a));
+   const press=ramp(.32,.57)-ramp(.87,1.18);
+   const exposure=ramp(.58,.68)-ramp(.77,.88);
+   // Release the last 26 mm so the trailing edge clears the 73 mm exit sill.
+   const release=Math.min(1,Math.max(0,(cycle-4.3)/.42));
+   const feed=108*ramp(1,3.12)+26*release*release;
+   movePart(7,0,3.45*d*press,0);
+   uni.flash600.value=exposure;
+   for(const s of [-1,1]){
+    movePart(s>0?14:15,s*7.7*d*exposure,0,0);
+    pivot(s>0?9:10,'makeRotationX',-s*Math.min(feed,118.5)/3.51,0,-59*d,(-51.55+s*3.75)*d);
+   }
+   // Rigid print: carry the exit velocity into a gravity drop with gentle pitch.
+   const fall=Math.max(0,cycle-4.72);
+   pivot(11,'makeRotationX',.76*(1-Math.exp(-4*fall)),0,6*d,-51.55*d);
+   movePart(11,0,-(feed+52/.42*fall)*d,-.5*2500*fall*fall*d);
+
+}
+function animateObject(id,t){
+ const obj=models[id];
+ if(id<3){playParts(obj,id,t*3.2);return}
+ device=id;pose=obj.userData.bones;
+ for(const m of pose)m.identity();
+ const playing=true,actionTime=id===10?t*.79:t;
+ switch(id){
+ case 4:{   for(const s of [-1,1]){
+    const id=s<0?2:3;
+    pivot(id,'makeRotationZ',s*.145*Math.sin(t*1.75),s*.33397,0,-.20475);
+    for(const offset of [2,4,6])pose[id+offset].copy(pose[id])
+   }
+break}
+ case 6:instant(t);break;
+ case 9:{   const sec=actionTime,angles=[0,(sec/43200)*Math.PI*2,(sec/3600)*Math.PI*2,(sec/60)*Math.PI*2];
+   for(const [j,[x,z,ratio]] of [[0,0,1],[4.5,0,-2],[7.9,0,36/23],[-4.75,0,-36/21],[-8.1,0,36/19],[0,-5.6,-36/31],[0,5.6,-36/31]].entries())
+    pivot(264+j,'makeRotationY',angles[3]*ratio,x*.014-.01015,0,z*.014);
+   for(let i=1;i<=3;i++)pivot(i,'makeRotationY',angles[i],-.01015,0,0);
+break}
+ case 10:{   const a=actionTime%4.8,focus=ease((a-.25)/1.25)-ease((a-3.24)/1.22),pulse=ease((a-1.84)/.14)-ease((a-2.25)/.19);
+   movePart(1,0,0,-.011*pulse);
+   // The rectangular gate and front lettering only translate along the optical axis.
+   const travel=.085*(1-focus),close=ease((a-1.72)/.24)-ease((a-2.23)/.32);
+   movePart(3,0,.036*(1-focus),0);
+   movePart(4,0,travel,0);
+   // Separate front optics, iris cassette and rear focus carriage.
+   for(const id of [18,28,29,30])movePart(id,0,travel,0);
+   const shift=.0055*focus;
+   for(const id of [20,31,32])movePart(id,0,-shift,0);
+   pivot(22,'makeRotationY',focus*4*Math.PI,-8.6*.00791,0,21*.00791-.222775*1.13);
+   for(const [id,x,z,ratio] of [[33,-8.6,21,1],[34,-6.4,13.1,-16/22],[35,.62,10.8,16/12]])
+    pivot(id,'makeRotationY',focus*4*Math.PI*ratio,x*.00791,0,z*.00791-.222775*1.13);
+   const cx=.1142995,cz=-.0183908,r=.0367815,angle=.52*close;
+   for(let j=0;j<9;j++){
+    const theta=j*2*Math.PI/9+.38;
+    pivot(8+j,'makeRotationY',angle,cx+r*Math.cos(theta),0,cz+r*Math.sin(theta));
+    movePart(8+j,0,travel,0)
+   }
+   pivot(17,'makeRotationY',-.21*close,cx,0,cz);
+   movePart(17,0,travel,0);
+break}
+ case 15:smsPose(t*1.47);break;
+ case 16:{  const t=playing?actionTime%6:0, push=a=>ease((t-a)/.17);
+  movePart(7,0,0,.020*(push(.08)-push(4.85)));
+  movePart(9,0,0,.017*(push(4.72)-push(5.03)));
+  const travel=Math.min(4.5,Math.max(0,t-.32));
+  for(const [id,x,turns] of [[4,-21,2],[5,21,3]])
+   pivot(id,'makeRotationY',turns*2*Math.PI*travel/4.5,x*.0073,0,.0073);
+break}
+ case 14:promisePose(3.5*smooth(t/5.5));break;
+ }
+}
+// Each row moves between two framings [distance, yaw, elevation, roll, target X, Z, Y].
+// Last two values set vertical framing and bank for narrow screens.
+const shots=[
+ [[.69,-17,22,-9,-.245,-.12,0],[.91,10,14,-4,-.178,-.068,0],.58,-32],
+ [[2.75,18,19,0,0,-.03,0],[2.57,-10,15,0,0,-.03,0],.94,0],
+ [[1.94,12,16,5,-.06,-.03,0],[1.52,-11,21,14,-.15,-.07,0],.67,-50],
+ [[2.32,-23,14,-3,0,-.04,0],[2.78,8,26,2,0,-.20,0],.9,0],
+ [[1.64,12,6,9,0,0,-.31],[1.31,-9,-6,-5,0,0,-.31],.78,0],
+ [[1.42,-13,9,-5,0,-.14,0],[1.24,6,1,1,0,.16,0],.65,0],
+ [[2.5,25,9,6,0,0,0],[2.26,-4,18,-4,0,0,0],.86,0],
+ [[1.42,-21,15,-6,.08,-.01,-.13],[1.72,6,3,2,.1,0,-.13],.72,0],
+ [[2.32,-17,-24,-5,.02,0,0],[1.91,8,-9,4,.02,0,0],1.05,0],
+ [[2.67,17,17,3,0,.045,0],[1.65,-6,10,0,0,.085,0],.97,0]
+];
+const hues=['夜幕','松影','晚潮','赤霞','蓝调','薄荷','银湾','暮紫','蝶蓝','樱雾'];
+const shotColors=hues.map(name=>palette[sunsets.findIndex(row=>row[0]===name)]);
+if(shotColors.includes(undefined)||new Set(shotColors).size!==ids.length)throw Error('Check film palettes');
+function draw(t){
+ time=t;bar.value=t;bar.style.setProperty('--pct',t/60*100+'%');
+ const i=Math.min(9,Math.floor(t/6)),id=ids[i],local=t-i*6;
+ inks.forEach((v,h)=>v.copy(shotColors[i][h]));
+ uni.skyMix.value=hues[i]==='蝶蓝'?.33:1;
+ for(const j of ids)models[j].visible=models[j].userData.lines.visible=j===id;
+ uni.flash600.value=0;
+ if(id===15)pair6300(inks.slice(1,5));
+ animateObject(id,local);models[id].userData.applyPose();
+ const [a,b,fit,roll]=shots[i],u=local/6,mix=.42*u+.58*smooth(u);
+ const [dist,yaw,pitch,bank,x,z,y]=a.map((v,j)=>v+(b[j]-v)*mix);
+ const portrait=smooth((1.05-cam.aspect)/.45),rad=Math.PI/180;
+ const d=dist*Math.max(1,fit/cam.aspect);
+ cam.rotation.set((90-pitch)*rad,0,yaw*rad,'ZXY');
+ cam.rotateZ((bank+portrait*roll)*rad);
+ cam.position.set(0,0,d).applyQuaternion(cam.quaternion).add(new T.Vector3(x,y,z));
+ cam.updateMatrixWorld();
+ uni.coverage.value=Math.min(1,2.18/d)**1.5;
+ renderDiffusion();restoreEdges()
+}
+
+function resize(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,Math.max(1.5,devicePixelRatio),1800/Math.max(w,h));
+ renderer.setSize(w*d,h*d,false);
+ uni.px.value.set(1/canvas.width,1/canvas.height);cam.aspect=w/h;cam.updateProjectionMatrix();draw(time)
+}
+function state(on){
+ running=on;button.classList.toggle('on',on);button.ariaLabel=on?'暂停':'开始';
+ cancelAnimationFrame(frame);
+ if(on){if(time>=60)draw(0);start=performance.now()-time*1000;frame=requestAnimationFrame(tick)}
+}
+function tick(){draw(Math.min(60,(performance.now()-start)/1000));if(time>=60)state(false);else frame=requestAnimationFrame(tick)}
+button.onclick=()=>state(!running);
+bar.oninput=()=>{draw(+bar.value);start=performance.now()-time*1000};
+document.onkeydown=e=>{if(e.code==='Space'&&e.target!==button){e.preventDefault();state(!running)}};
+document.onvisibilitychange=()=>{if(document.hidden)state(false)};
+window.onresize=resize;resize();document.getElementById("loading").hidden=true;button.disabled=bar.disabled=false
+}catch(e){console.error(e);button.title=e.message;document.getElementById("loading").textContent="加载失败，请刷新重试 · "+e.message}
+</script></html>
